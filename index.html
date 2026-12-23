@@ -153,7 +153,9 @@ function ngauNhien(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^
    Ô Đúng/Sai nhận mọi câu có điểm lệch không quá LECH so với kiểu của ô. Riêng mã lớp 10 phiên bản 1 chỉ nhận câu đúng kiểu.
    data/cu.json: 164 câu ban đầu, chỉ dùng cho các mã 6, 7 chữ số đã phát. Không sửa thứ tự. */
 // Bộ câu của một học kì: học kì I ghi theo khối (10, 11), học kì II cộng thêm 200 (210 là lớp 10, 211 là lớp 11 học kì II)
-const PB={10:4,11:1,210:2,211:1},LECH=1;
+const PB={10:5,11:2,210:3,211:1},LECH=1;
+// Từ các phiên bản kho này, điểm lệch của các câu Đúng/Sai trong một đề được bù cho nhau: câu sau được chọn sao cho tổng lệch cả đề không quá 1 (nếu còn câu như vậy)
+const BU={10:5,11:2,210:3,211:2},buLech=(ds,m,du)=>{const a=ds.filter(q=>Math.abs(du+diemDS(q)-m)<=1);return a.length?a:ds};
 const HK2=[10,11],boCau=(khoi,hk)=>hk===2?khoi+200:khoi; // HK2: các khối đã có ngân hàng học kì II
 // Khối học sinh chọn được trên trang. 
 const KHOI_MO=[10,11];
@@ -272,13 +274,13 @@ function taoDe(ma){const x=docMa(ma);return x.cd?taoDeMoi(ma,x):x.v?taoDeO(ma,x)
 const diemDS=q=>[q.s,8,10][q.m];
 const CHUNG={1:[2,3],2:[4]},O={};
 function oCau(t,v,p,m){const k=[t,v,p,m].join();return O[k]||(O[k]=KHO[t].filter(q=>q.p===p&&q.m===m&&q.v<=v&&!(q.x<=v)))}
-function taoDeMoi(ma,{bo,loai,v,cd}){const L=LOAI[loai],diemMoi=bo!==10||v>1,r=ngauNhien(+ma),tr=tronBang(r),da=new Set(),chon=[];
+function taoDeMoi(ma,{bo,loai,v,cd}){const L=LOAI[loai],diemMoi=bo!==10||v>1,r=ngauNhien(+ma),tr=tronBang(r),da=new Set(),chon=[],bu=v>=BU[bo];let du=0;
  const muc=[0,tr([...L.tn]),tr([...L.ds]),tr([...L.tln])],nhe=L.nhe&&cd.length>1&&cd.includes(4),vai=nhe?[...tr(cd.filter(c=>c!==4)),4]:tr([...cd]);
  (nhe?L.nhe[cd.length-2]:L.chia[cd.length-1]).forEach((so,j)=>{const c=vai[j],t=tepCua(bo,c),gh=L.gh&&L.gh[c],bai=tr([...new Set(KHO[t].map(q=>q.b))].filter(b=>!gh||gh.includes(b)).sort((a,b)=>a-b)),dem=bai.map(()=>0);
   so.forEach((n,p0)=>{const p=p0+1;for(let k=0;k<n;k++){const m=muc[p].pop(),it=dem.indexOf(Math.min(...dem)),con=a=>a.filter(q=>!da.has(q.ma)&&(!gh||gh.includes(q.b)&&!q.ng));let o=con(p===2&&diemMoi?[1,2,0].flatMap(k=>oCau(t,v,2,k)).filter(q=>Math.abs(diemDS(q)-[0,8,10][m])<=LECH):oCau(t,v,p,m));if(!o.length&&p===2)o=con(oCau(t,v,2,0)).filter(q=>CHUNG[m].includes(q.k));
-   const o1=o.filter(q=>q.b===bai[it]),ds=o1.length?o1:o;
+   const o1=o.filter(q=>q.b===bai[it]);let ds=o1.length?o1:o;const dich=[0,8,10][m];if(bu&&p===2)ds=buLech(ds,dich,du);
    if(!ds.length)throw new Error(`Chủ đề chương ${tenCh(bo,c)} chưa đủ câu cho loại bài này (ô còn thiếu: ${['','trắc nghiệm','Đúng/Sai','trả lời ngắn'][p]}). Em chọn thêm hoặc đổi chủ đề nhé.`);
-   const q=ds[Math.floor(r()*ds.length)];da.add(q.ma);dem[bai.indexOf(q.b)]++;chon.push(q)}})});
+   const q=ds[Math.floor(r()*ds.length)];if(p===2)du+=diemDS(q)-dich;da.add(q.ma);dem[bai.indexOf(q.b)]++;chon.push(q)}})});
  return xepDe(L,chon,tr)}
 // Trong mỗi phần, câu dễ đứng trước
 function xepDe(L,chon,tr){const tt=[1,2,3].flatMap(p=>tr(chon.filter(q=>q.p===p)).map((q,i)=>[q,i]).sort((a,b)=>(a[0].p===2?diemDS(a[0])-diemDS(b[0]):a[0].m-b[0].m)||a[1]-b[1]).map(a=>a[0])),so=[0,0,0,0];
@@ -286,10 +288,10 @@ function xepDe(L,chon,tr){const tt=[1,2,3].flatMap(p=>tr(chon.filter(q=>q.p===p)
 
 // Đề cuối kì theo ma trận của trường: mỗi ô một câu; ô gồm nhiều bài thì ưu tiên bài chưa có câu trong đề. Ma trận không có vận dụng cao nên bỏ câu Đúng/Sai có độ khó chung là vận dụng cao,
 // trừ ô 10 điểm (kiểu 2)
-function taoDeO(ma,{bo,loai,v}){const L=LOAI[loai],r=ngauNhien(+ma),tr=tronBang(r),da=new Set(),dem={},chon=[];
+function taoDeO(ma,{bo,loai,v}){const L=LOAI[loai],r=ngauNhien(+ma),tr=tronBang(r),da=new Set(),dem={},chon=[],bu=v>=BU[bo];let du=0;
  for(const [p,m,bai] of v===1&&L.o1||L.o){const nen=cacCh(bo).flatMap(c=>(p===2?[1,2,0].flatMap(k=>oCau(tepCua(bo,c),v,2,k)).filter(q=>Math.abs(diemDS(q)-m)<=LECH&&(m===10||q.m!==2&&q.k!==4)):oCau(tepCua(bo,c),v,p,m))).filter(q=>bai.includes(q.b)&&!da.has(q.ma));
   if(!nen.length)throw new Error(`Ngân hàng chưa đủ câu cho đề cuối kì (ô còn thiếu: ${['','trắc nghiệm','Đúng/Sai','trả lời ngắn'][p]}, Bài ${bai.join(', ')}).`);
-  const it=Math.min(...nen.map(q=>dem[q.b]||0)),co=tr([...new Set(nen.map(q=>q.b))].filter(b=>(dem[b]||0)===it))[0],ds=nen.filter(q=>q.b===co),q=ds[Math.floor(r()*ds.length)];da.add(q.ma);dem[co]=(dem[co]||0)+1;chon.push(q)}
+  const it=Math.min(...nen.map(q=>dem[q.b]||0)),co=tr([...new Set(nen.map(q=>q.b))].filter(b=>(dem[b]||0)===it))[0],d0=nen.filter(q=>q.b===co),ds=bu&&p===2?buLech(d0,m,du):d0,q=ds[Math.floor(r()*ds.length)];if(p===2)du+=diemDS(q)-m;da.add(q.ma);dem[co]=(dem[co]||0)+1;chon.push(q)}
  return xepDe(L,chon,tr)}
 
 // Đề từ kho 164 câu: rút 1 câu ở mỗi nhóm kiến thức, rút lại đến khi đúng ma trận mức độ, rồi trộn câu trong phần và trộn phương án
