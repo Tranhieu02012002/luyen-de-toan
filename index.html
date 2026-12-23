@@ -356,7 +356,6 @@ function loc(l){$('loc').querySelectorAll('button').forEach(b=>b.setAttribute('a
     h+=`<div class="g"><b>Hướng dẫn giải</b>${g.g?`<p>${g.g}</p>`:''}${(g.gi||[]).map((x,j)=>`<p><b>${'abcd'[j]}) ${g.a[j]?'Đúng':'Sai'}.</b> ${x}</p>`).join('')}</div></article>`;return h}).join('')||'<p>Em làm đúng hết các câu. Giỏi lắm!</p>';toan($('k-ds'))}
 $('lai').onclick=dau;$('chep').onclick=async()=>{try{await navigator.clipboard.writeText($('tin').textContent);$('chep').textContent='Đã sao chép'}catch(e){const r=document.createRange();r.selectNodeContents($('tin'));getSelection().removeAllRanges();getSelection().addRange(r);$('chep').textContent='Nhấn giữ dòng kết quả để sao chép'}};$('xemlai').onclick=()=>{S=doc('ld-kq');ketqua()};
 const t0=doc('ld-ten');if(t0){$('hoten').value=t0.ten;$('lop').value=t0.lop}
-const chao=()=>{const t=$('hoten').value.trim().split(/\s+/).pop();$('chao').textContent=`Chào ${t||'em'}!`};chao();$('hoten').oninput=chao;
 /* ===== DANH SÁCH LỚP: data/lop.json =====
    {"10A1":{"ds":[["10A1-01","Họ tên"],…]}} hoặc, khi khóa bằng mật khẩu lớp, {"10A1":{"m":muối,"v":iv,"d":bản mã}} (AES-GCM, khóa dẫn xuất từ mật khẩu bằng PBKDF2).
    Học sinh chọn mã lớp, gõ tên rồi chọn trong gợi ý. Mã học sinh đi kèm kết quả gửi về Sheet nên trùng tên vẫn phân biệt được.
@@ -387,9 +386,9 @@ function goiY(){const d=dsLop(),o=$('goiy'),b=$('gybao');o.innerHTML='';b.textCo
   if(boDau(s).length<2){b.textContent='Em gõ tên, rồi chọn đúng tên mình trong gợi ý.';return}
   const r=timTen(d,s);for(const h of r.slice(0,6)){const e=document.createElement('button');e.type='button';e.textContent=nhan(h);e.onclick=()=>{chonTen(h);luuTen()};o.append(e)}
   b.textContent=!r.length?`Lớp ${$('chonlop').value} không có tên này. Em xem lại tên và mã lớp. Nếu lớp em chưa có danh sách, chọn mã "${TU_DO}".`:r.length>6?'Còn tên khác, em gõ thêm họ và tên đệm nhé.':'Em chạm vào tên mình để chọn.'}
-function chonTen(h){mhs=h[0];$('hoten').value=h[1];$('e1').textContent='';chao();goiY()}
+function chonTen(h){mhs=h[0];$('hoten').value=h[1];$('e1').textContent='';goiY()}
 // Gõ đủ họ tên và chỉ khớp đúng một người thì nhận luôn, không đổi chữ đang gõ
-function goTen(){const d=dsLop();mhs='';if(d){const s=$('hoten').value,a=d.filter(x=>gon(x[1])===gon(s)),b=a.length?a:d.filter(x=>boDau(x[1])===boDau(s));if(b.length===1)mhs=b[0][0]}if(d&&!mhs)$('chao').textContent='Chào em!';else chao();goiY()}
+function goTen(){const d=dsLop();mhs='';if(d){const s=$('hoten').value,a=d.filter(x=>gon(x[1])===gon(s)),b=a.length?a:d.filter(x=>boDau(x[1])===boDau(s));if(b.length===1)mhs=b[0][0]}goiY()}
 // Gọi khi bấm Bắt đầu: trả về họ tên đúng theo danh sách
 function tenNop(){if(!coDS())return $('hoten').value;const l=$('chonlop').value;if(!l)throw new Error(`Em chọn mã lớp nhé. Lớp chưa có danh sách thì chọn "${TU_DO}".`);if(l===TU_DO)return $('hoten').value;
   if(!DS[l])throw new Error('Em nhập mật khẩu lớp rồi bấm Mở danh sách nhé.');const h=DS[l].find(a=>a[0]===mhs);if(!h)throw new Error('Em gõ tên rồi chọn tên mình trong gợi ý nhé.');return h[1]}
