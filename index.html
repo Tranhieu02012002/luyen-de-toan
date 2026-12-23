@@ -373,7 +373,7 @@ async function doiLop(t){const l=$('chonlop').value,x=LOP[l];mhs='';$('e3').text
   if(!DS[l]){const m=x.ds?'':(doc('ld-malop')||{})[l];if(!x.ds&&!m){$('khoalop').hidden=false;$('malop').value='';return}try{await moLop(l,m)}catch(e){$('khoalop').hidden=false;return}if($('chonlop').value!==l)return}
   $('taytay').hidden=false;const h=t&&DS[l].find(a=>a[0]===t.mhs);if(h)chonTen(h);else goTen()}
 // Bỏ dấu để so; mỗi từ học sinh gõ khớp trọn, khớp phần đầu hoặc sai một chữ đều được gợi ý
-const gon=s=>String(s||'').normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase(),boDau=s=>gon(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+const gon=s=>String(s||'').normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase(),boDau=s=>gon(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[()]/g,'');
 function lech1(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;return a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2)||a.slice(i+1)===b.slice(i+1)||a.slice(i)===b.slice(i+1)||a.slice(i+1)===b.slice(i)}
 const diemTu=(q,n)=>q===n?0:n.startsWith(q)?1:q.length>2&&lech1(q,n)?3:9;
 function timTen(d,s){const q=boDau(s).split(' '),cd=gon(s),r=[];if(q.join('').length<2)return r;
