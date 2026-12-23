@@ -153,7 +153,7 @@ function ngauNhien(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^
    Ô Đúng/Sai nhận mọi câu có điểm lệch không quá LECH so với kiểu của ô. Riêng mã lớp 10 phiên bản 1 chỉ nhận câu đúng kiểu.
    data/cu.json: 164 câu ban đầu, chỉ dùng cho các mã 6, 7 chữ số đã phát. Không sửa thứ tự. */
 // Bộ câu của một học kì: học kì I ghi theo khối (10, 11), học kì II cộng thêm 200 (210 là lớp 10, 211 là lớp 11 học kì II)
-const PB={10:3,11:1,210:2,211:1},LECH=1;
+const PB={10:4,11:1,210:2,211:1},LECH=1;
 const HK2=[10,11],boCau=(khoi,hk)=>hk===2?khoi+200:khoi; // HK2: các khối đã có ngân hàng học kì II
 // Khối học sinh chọn được trên trang. 
 const KHOI_MO=[10,11];
@@ -215,6 +215,10 @@ for(const[bo,d,pv,gh]of[[210,'',"Bài 15 đến Bài 21, elip ở Bài 22, Bài 
  LOAI[bo+':15']={...LOAI[d+'15'],dau:'0'+LOAI[d+'15'].dau,ngan:'HK2 15 phút',cd:[1,2,3,4]};
  LOAI[bo+':45']={...LOAI['45'],dau:'0'+LOAI[d+'45'].dau,ngan:'HK2 Giữa kì',ten:'Giữa kì II, 60 phút',mt:'17 câu, em chọn chủ đề trong chương VI, VII, VIII',pv,gh};
  for(const a of ON){const l=LOAI[d+'on'+a.phut];LOAI[bo+':on'+a.phut]={...l,dau:'0'+l.dau,ngan:'HK2 '+l.ngan,cd:[1,2,3,4],td:Math.min(a.td,4)}}}
+// Giữa kì I lớp 10 theo PPCT có thêm tiết đầu chương IV là Bài 7 (người dùng chốt 24/12/2026), từ phiên bản kho 4. Mã phiên bản 3 trở về trước chỉ có chương I đến III.
+//   tu: chương chỉ có từ phiên bản kho nào; nhe: khi chọn chung với chương khác, chương IV mới học 1 tiết nên chỉ có 2 câu trắc nghiệm (phần tử cuối), nhe[n-2] là cách chia khi chọn n chủ đề
+Object.assign(LOAI['45'],{cd:[1,2,3,4],gh:{4:[7]},tu:{4:4},pv:'Bài 1 đến Bài 7 (chương IV chỉ có Bài 7)',mt:'17 câu, em chọn chủ đề trong chương I, II, III và Bài 7',
+ nhe:[[[10,2,3],[2,0,0]],[[4,1,2],[6,1,1],[2,0,0]],[[2,1,1],[4,1,0],[4,0,2],[2,0,0]]]});
 LOAI['210:90']={...LOAI['90'],dau:'07',ngan:'HK2 Cuối kì',ten:'Cuối kì II, 90 phút',mt:'22 câu, cả học kì II',pv:'cả học kì II, từ Bài 15 đến Bài 27 (chương VI đến IX)',o:[
  [1,1,[15]],[1,2,[15]],[1,1,[16]],[1,1,[17]],[1,1,[18]],[1,1,[19]],[1,1,[20]],[1,2,[21]],[1,1,[22]],[1,1,[23]],[1,2,[24]],[1,2,[25]],
  [2,10,[16,17]],[2,8,[20,21,22]],[2,8,[23,24,25]],[2,8,[26,27]],
@@ -253,7 +257,7 @@ function napCu(NH){
 const chuanMa=s=>String(s||'').replace(/[\s.\-]/g,'');
 function docMa(ma){ma=String(ma);if(/^\d{6}$/.test(ma))return{khoi:10,hk:1,bo:10,loai:'c90'};if(/^1\d{6}$/.test(ma))return{khoi:10,hk:1,bo:10,loai:'c15'};if(/^4\d{6}$/.test(ma))return{khoi:10,hk:1,bo:10,loai:'c45'};
  const x=/^(0?\d\d?)(\d\d)(\d\d)\d{5}$/.exec(ma);if(!x||!DAU[x[1]])return null;const {khoi,hk,bo,loai}=DAU[x[1]];if(!KHOI_MO.includes(khoi))return null;
- const L=LOAI[loai],v=+x[2],cd=(L.cd||[]).filter(c=>+x[3]>>(c-1)&1);
+ const L=LOAI[loai],v=+x[2],cd=(L.cd||[]).filter(c=>+x[3]>>(c-1)&1&&!(L.tu&&v<L.tu[c]));
  if(v<(loai==='90'||loai.startsWith('on')?2:1)||v>PB[bo]||cd.reduce((t,c)=>t+(1<<(c-1)),0)!==+x[3])return null;
  return L.o?{khoi,hk,bo,loai,v}:cd.length&&cd.length<=5?{khoi,hk,bo,loai,v,cd}:null}
 const tenMa=m=>m.length>7?m.slice(0,-5)+' '+m.slice(-5):m;
@@ -269,8 +273,8 @@ const diemDS=q=>[q.s,8,10][q.m];
 const CHUNG={1:[2,3],2:[4]},O={};
 function oCau(t,v,p,m){const k=[t,v,p,m].join();return O[k]||(O[k]=KHO[t].filter(q=>q.p===p&&q.m===m&&q.v<=v&&!(q.x<=v)))}
 function taoDeMoi(ma,{bo,loai,v,cd}){const L=LOAI[loai],diemMoi=bo!==10||v>1,r=ngauNhien(+ma),tr=tronBang(r),da=new Set(),chon=[];
- const muc=[0,tr([...L.tn]),tr([...L.ds]),tr([...L.tln])],vai=tr([...cd]);
- L.chia[cd.length-1].forEach((so,j)=>{const c=vai[j],t=tepCua(bo,c),gh=L.gh&&L.gh[c],bai=tr([...new Set(KHO[t].map(q=>q.b))].filter(b=>!gh||gh.includes(b)).sort((a,b)=>a-b)),dem=bai.map(()=>0);
+ const muc=[0,tr([...L.tn]),tr([...L.ds]),tr([...L.tln])],nhe=L.nhe&&cd.length>1&&cd.includes(4),vai=nhe?[...tr(cd.filter(c=>c!==4)),4]:tr([...cd]);
+ (nhe?L.nhe[cd.length-2]:L.chia[cd.length-1]).forEach((so,j)=>{const c=vai[j],t=tepCua(bo,c),gh=L.gh&&L.gh[c],bai=tr([...new Set(KHO[t].map(q=>q.b))].filter(b=>!gh||gh.includes(b)).sort((a,b)=>a-b)),dem=bai.map(()=>0);
   so.forEach((n,p0)=>{const p=p0+1;for(let k=0;k<n;k++){const m=muc[p].pop(),it=dem.indexOf(Math.min(...dem)),con=a=>a.filter(q=>!da.has(q.ma)&&(!gh||gh.includes(q.b)&&!q.ng));let o=con(p===2&&diemMoi?[1,2,0].flatMap(k=>oCau(t,v,2,k)).filter(q=>Math.abs(diemDS(q)-[0,8,10][m])<=LECH):oCau(t,v,p,m));if(!o.length&&p===2)o=con(oCau(t,v,2,0)).filter(q=>CHUNG[m].includes(q.k));
    const o1=o.filter(q=>q.b===bai[it]),ds=o1.length?o1:o;
    if(!ds.length)throw new Error(`Chủ đề chương ${tenCh(bo,c)} chưa đủ câu cho loại bài này (ô còn thiếu: ${['','trắc nghiệm','Đúng/Sai','trả lời ngắn'][p]}). Em chọn thêm hoặc đổi chủ đề nhé.`);
