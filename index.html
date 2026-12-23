@@ -50,7 +50,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{out
 </style>
 <div class="hd"><div class="w"><button type="button" class="nen" data-doinen><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8.500 8.500 0 0 1 10 4a8.500 8.500 0 1 0 10 10z"/></svg><span>Nền tối</span></button><h1 id="ten">Luyện đề<br><span>Toán Thầy Hiếu<svg viewBox="0 0 200 10" preserveAspectRatio="none" aria-hidden="true"><path class="but" d="M2 6C50 1 90 9 198 3"/></svg></span></h1><div id="loichao"><b id="chao">Chào em!</b> Thầy tin em làm được. Bắt đầu thôi!</div><svg class="phan" viewBox="0 0 190 170" aria-hidden="true"><path d="M8 120H182M176 116l6 4-6 4M70 164V12M66 18l4-6 4 6"/><path class="v" d="M28 24C46 156 94 156 114 24"/><path d="M70 52h-4M70 86h-4M104 116v8M138 116v8M36 116v8"/><path class="h" d="M122 104 176 104 158 52zM150 62a12 12 0 0 0 13 5"/></svg></div></div>
 <div class="w">
-<form id="fm" novalidate><fieldset class="de" id="khoi" style="margin-top:24px" hidden><legend>Em học khối nào?</legend><div id="chonkhoi"></div></fieldset><div id="f2"><fieldset class="de" id="hocki"><legend>Em ôn học kì nào?</legend><label><input type="radio" name="hk" id="hk1" value="1" checked><span><b>Học kì I</b></span></label><label class="cho"><input type="radio" name="hk" id="hk2" value="2" disabled><span><b>Học kì II</b><small>Sắp có</small></span></label></fieldset><div id="dslop" class="sl" hidden><label>Mã lớp<select id="chonlop"></select></label><div id="khoalop" hidden><label>Mật khẩu lớp<input id="malop" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="Thầy gửi trong nhóm lớp"></label><button type="button" class="b p" id="molop">Mở danh sách</button></div><p class="err" id="e3" role="alert"></p></div><div class="f" id="taytay"><label>Họ và tên<input id="hoten" autocomplete="name" maxlength="60" required></label><div id="gy"><div id="goiy"></div><p id="gybao" class="mu" role="status"></p></div><label id="olop">Lớp<input id="lop" maxlength="15" placeholder="10A1" required></label></div>
+<form id="fm" novalidate><fieldset class="de" id="khoi" style="margin-top:24px" hidden><legend>Em học khối nào?</legend><div id="chonkhoi"></div></fieldset><div id="f2"><fieldset class="de" id="hocki"><legend>Em ôn học kì nào?</legend><label><input type="radio" name="hk" id="hk1" value="1" checked><span><b>Học kì I</b></span></label><label class="cho"><input type="radio" name="hk" id="hk2" value="2" disabled><span><b>Học kì II</b><small id="hk2s">Sắp có</small></span></label></fieldset><div id="dslop" class="sl" hidden><label>Mã lớp<select id="chonlop"></select></label><div id="khoalop" hidden><label>Mật khẩu lớp<input id="malop" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="Thầy gửi trong nhóm lớp"></label><button type="button" class="b p" id="molop">Mở danh sách</button></div><p class="err" id="e3" role="alert"></p></div><div class="f" id="taytay"><label>Họ và tên<input id="hoten" autocomplete="name" maxlength="60" required></label><div id="gy"><div id="goiy"></div><p id="gybao" class="mu" role="status"></p></div><label id="olop">Lớp<input id="lop" maxlength="15" placeholder="10A1" required></label></div>
 <fieldset class="de" id="loai"><legend>Chọn loại bài</legend></fieldset>
 <fieldset class="de" id="tg" hidden><legend>Chọn thời gian</legend><div id="tgs"></div></fieldset>
 <fieldset class="de" id="cd" hidden><legend>Chọn chủ đề</legend><p class="mu" id="l-cd" style="margin:4px 0 0"></p><button type="button" class="b p" id="cdtat" style="margin-top:10px;min-height:44px">Chọn tất cả chủ đề</button><div id="cds"></div><p class="err" id="cdbao" role="status" style="margin:10px 0 0"></p></fieldset>
@@ -152,12 +152,16 @@ function ngauNhien(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^
    Điểm độ khó: nhận biết 1, thông hiểu 2, vận dụng 3, vận dụng cao 4; câu Đúng/Sai là tổng bốn ý (kiểu 1 là 8, kiểu 2 là 10).
    Ô Đúng/Sai nhận mọi câu có điểm lệch không quá LECH so với kiểu của ô. Riêng mã lớp 10 phiên bản 1 chỉ nhận câu đúng kiểu.
    data/cu.json: 164 câu ban đầu, chỉ dùng cho các mã 6, 7 chữ số đã phát. Không sửa thứ tự. */
-const PB={10:3,11:1},LECH=1;
+// Bộ câu của một học kì: học kì I ghi theo khối (10, 11), học kì II cộng thêm 200 (210 là lớp 10 học kì II)
+const PB={10:3,11:1,210:1},LECH=1;
+const HK2=[10],boCau=(khoi,hk)=>hk===2?khoi+200:khoi; // HK2: các khối đã có ngân hàng học kì II
 // Khối học sinh chọn được trên trang. 
 const KHOI_MO=[10,11];
 const CHUONG={10:['','Mệnh đề và tập hợp','Bất phương trình và hệ bất phương trình bậc nhất hai ẩn','Hệ thức lượng trong tam giác','Vectơ','Các số đặc trưng của mẫu số liệu không ghép nhóm'],
- 11:['','Hàm số lượng giác và phương trình lượng giác','Dãy số. Cấp số cộng và cấp số nhân','Các số đặc trưng đo xu thế trung tâm của mẫu số liệu ghép nhóm','Quan hệ song song trong không gian','Giới hạn. Hàm số liên tục']},LM=['','I','II','III','IV','V'];
-const tepCua=(khoi,c)=>(khoi===10?'':khoi)+'c'+c; // tên tệp dữ liệu của một chương
+ 11:['','Hàm số lượng giác và phương trình lượng giác','Dãy số. Cấp số cộng và cấp số nhân','Các số đặc trưng đo xu thế trung tâm của mẫu số liệu ghép nhóm','Quan hệ song song trong không gian','Giới hạn. Hàm số liên tục'],
+ 210:['','Hàm số, đồ thị và ứng dụng','Phương pháp tọa độ trong mặt phẳng','Đại số tổ hợp','Tính xác suất theo định nghĩa cổ điển']},LM=['','I','II','III','IV','V','VI','VII','VIII','IX','X'],
+ tenCh=(bo,c)=>LM[bo>200?c+5:c]; // chương thứ c của học kì II là chương 5 + c trong sách
+const tepCua=(bo,c)=>(bo>200?'hk2-'+(bo-200):bo===10?'':bo)+'c'+c; // tên tệp dữ liệu của một chương
 const KHO={},DANG_TAI={};
 function taiTep(t){if(!DANG_TAI[t])DANG_TAI[t]=fetch('data/'+t+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(t==='cu')napCu(d);KHO[t]=d}).catch(()=>{delete DANG_TAI[t];throw new Error('Chưa tải được câu hỏi. Em kiểm tra mạng rồi thử lại nhé.')});return DANG_TAI[t]}
 
@@ -201,8 +205,14 @@ const ON=[
  {phut:90,td:5,w:[.25,1,.5],tn:[1,1,1,1,2,2,2,2,2,2,3,3],ds:[1,1,1,2],tln:[2,2,3,3,3,4]}];
 for(const a of ON){const so=[a.tn.length,a.ds.length,a.tln.length],l={...a,so,ten:'Đề ôn tập tự chọn',ngan:'Ôn tập '+a.phut+' phút',cd:[1,2,3,4,5],chia:[1,2,3,4,5].map(n=>chiaDeu(so,a.w,n))};
  LOAI['on'+a.phut]={...l,dau:'1'+String(a.phut)[0]};LOAI['11:on'+a.phut]={...l,dau:'2'+String(a.phut)[0]}}
-const khoa=(khoi,k)=>khoi===10?k:khoi+':'+k;
-const DAU={};for(const k in LOAI)DAU[LOAI[k].dau]={khoi:k.startsWith('11:')?11:10,loai:k};
+/* ===== HỌC KÌ II LỚP 10 (chương VI đến IX là chủ đề 1 đến 4) =====
+   Cùng ma trận và điểm với học kì I. Giữa kì II theo PPCT: Bài 15-21, 23-25 và tiết đầu Bài 22 (elip); câu Bài 22 ngoài phần đó ghi ng: 1.
+   Cuối kì II chờ ma trận của trường, khi có thì thêm LOAI['210:90'] với dau:'07'. Tên bắt đầu bằng HK2 để vào đúng trang điểm học kì II. */
+LOAI['210:15']={...LOAI['15'],dau:'01',ngan:'HK2 15 phút',cd:[1,2,3,4]};
+LOAI['210:45']={...LOAI['45'],dau:'04',ngan:'HK2 Giữa kì',ten:'Giữa kì II, 60 phút',mt:'17 câu, em chọn chủ đề trong chương VI, VII, VIII',pv:'Bài 15 đến Bài 21, elip ở Bài 22, Bài 23 đến Bài 25',gh:{1:[15,16,17,18],2:[19,20,21,22],3:[23,24,25]}};
+for(const a of ON){const l=LOAI['on'+a.phut];LOAI['210:on'+a.phut]={...l,dau:'0'+l.dau,ngan:'HK2 '+l.ngan,cd:[1,2,3,4],td:Math.min(a.td,4)}}
+const khoa=(bo,k)=>bo===10?k:bo+':'+k;
+const DAU={};for(const k in LOAI){const bo=k.includes(':')?+k.split(':')[0]:10;DAU[LOAI[k].dau]={khoi:bo%100,hk:bo>200?2:1,bo,loai:k}}
 
 /* ===== ĐỀ TỪ KHO 164 CÂU: cuối kì (mã 6 chữ số) và các mã 7 chữ số đã phát (1: 15 phút, 4: giữa kì 45 phút) =====
    nhom: mỗi phần tử là một câu của đề, rút từ các nhóm kiến thức liệt kê trong đó
@@ -224,15 +234,15 @@ function napCu(NH){
    Mã 10 chữ số: 1 số loại bài và khối (lớp 10: 1 là 15 phút, 4 là giữa kì, 7 là cuối kì; lớp 11: 2, 5, 8; dành 3, 6, 9 cho lớp 12), 2 số phiên bản kho,
    2 số chủ đề (chương I = 1, II = 2, III = 4, IV = 8, V = 16, cộng lại; cuối kì là 00), 5 số ngẫu nhiên.
    Đề ôn tập có mã 11 chữ số: thay số đầu bằng 2 số, 1 (lớp 10) hoặc 2 (lớp 11) và chữ số đầu của thời gian (15, 30, 45, 60, 90 phút). Mã 6, 7 chữ số là mã phát trước 23/12/2026. */
-// Học kì II (chưa có câu): để dành mã bắt đầu bằng số 0, phần sau như mã học kì I. Hiện docMa chưa nhận mã này. Tên loại bài gửi về Sheet khi đó bắt đầu bằng "HK2" để không lẫn vào trang điểm học kì I.
+// Mã học kì II là số 0 rồi đến mã như học kì I (0101… là 15 phút, 0401… là giữa kì II, 01101… là ôn tập 15 phút).
 const chuanMa=s=>String(s||'').replace(/[\s.\-]/g,'');
-function docMa(ma){ma=String(ma);if(/^\d{6}$/.test(ma))return{khoi:10,loai:'c90'};if(/^1\d{6}$/.test(ma))return{khoi:10,loai:'c15'};if(/^4\d{6}$/.test(ma))return{khoi:10,loai:'c45'};
- const x=/^(\d\d?)(\d\d)(\d\d)\d{5}$/.exec(ma);if(!x||!DAU[x[1]])return null;const {khoi,loai}=DAU[x[1]];if(!KHOI_MO.includes(khoi))return null;
+function docMa(ma){ma=String(ma);if(/^\d{6}$/.test(ma))return{khoi:10,hk:1,bo:10,loai:'c90'};if(/^1\d{6}$/.test(ma))return{khoi:10,hk:1,bo:10,loai:'c15'};if(/^4\d{6}$/.test(ma))return{khoi:10,hk:1,bo:10,loai:'c45'};
+ const x=/^(0?\d\d?)(\d\d)(\d\d)\d{5}$/.exec(ma);if(!x||!DAU[x[1]])return null;const {khoi,hk,bo,loai}=DAU[x[1]];if(!KHOI_MO.includes(khoi))return null;
  const L=LOAI[loai],v=+x[2],cd=(L.cd||[]).filter(c=>+x[3]>>(c-1)&1);
- if(v<(loai==='90'||loai.startsWith('on')?2:1)||v>PB[khoi]||cd.reduce((t,c)=>t+(1<<(c-1)),0)!==+x[3])return null;
- return L.o?{khoi,loai,v}:cd.length?{khoi,loai,v,cd}:null}
+ if(v<(loai==='90'||loai.startsWith('on')?2:1)||v>PB[bo]||cd.reduce((t,c)=>t+(1<<(c-1)),0)!==+x[3])return null;
+ return L.o?{khoi,hk,bo,loai,v}:cd.length&&cd.length<=5?{khoi,hk,bo,loai,v,cd}:null}
 const tenMa=m=>m.length>7?m.slice(0,-5)+' '+m.slice(-5):m;
-const taiCho=ma=>{const x=docMa(ma);return x?Promise.all((x.v?(x.cd||[1,2,3,4,5]).map(c=>tepCua(x.khoi,c)):['cu']).map(taiTep)):Promise.resolve()};
+const taiCho=ma=>{const x=docMa(ma);return x?Promise.all((x.v?(x.cd||[1,2,3,4,5]).map(c=>tepCua(x.bo,c)):['cu']).map(taiTep)):Promise.resolve()};
 
 const tronBang=r=>a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 // Mỗi mã đề sinh ra đúng một đề. Gọi sau khi taiCho(ma) xong.
@@ -243,12 +253,12 @@ function taoDe(ma){const x=docMa(ma);return x.cd?taoDeMoi(ma,x):x.v?taoDeO(ma,x)
 const diemDS=q=>[q.s,8,10][q.m];
 const CHUNG={1:[2,3],2:[4]},O={};
 function oCau(t,v,p,m){const k=[t,v,p,m].join();return O[k]||(O[k]=KHO[t].filter(q=>q.p===p&&q.m===m&&q.v<=v&&!(q.x<=v)))}
-function taoDeMoi(ma,{khoi,loai,v,cd}){const L=LOAI[loai],diemMoi=khoi!==10||v>1,r=ngauNhien(+ma),tr=tronBang(r),da=new Set(),chon=[];
+function taoDeMoi(ma,{bo,loai,v,cd}){const L=LOAI[loai],diemMoi=bo!==10||v>1,r=ngauNhien(+ma),tr=tronBang(r),da=new Set(),chon=[];
  const muc=[0,tr([...L.tn]),tr([...L.ds]),tr([...L.tln])],vai=tr([...cd]);
- L.chia[cd.length-1].forEach((so,j)=>{const c=vai[j],t=tepCua(khoi,c),gh=L.gh&&L.gh[c],bai=tr([...new Set(KHO[t].map(q=>q.b))].filter(b=>!gh||gh.includes(b)).sort((a,b)=>a-b)),dem=bai.map(()=>0);
-  so.forEach((n,p0)=>{const p=p0+1;for(let k=0;k<n;k++){const m=muc[p].pop(),it=dem.indexOf(Math.min(...dem)),con=a=>a.filter(q=>!da.has(q.ma)&&(!gh||gh.includes(q.b)));let o=con(p===2&&diemMoi?[1,2,0].flatMap(k=>oCau(t,v,2,k)).filter(q=>Math.abs(diemDS(q)-[0,8,10][m])<=LECH):oCau(t,v,p,m));if(!o.length&&p===2)o=con(oCau(t,v,2,0)).filter(q=>CHUNG[m].includes(q.k));
+ L.chia[cd.length-1].forEach((so,j)=>{const c=vai[j],t=tepCua(bo,c),gh=L.gh&&L.gh[c],bai=tr([...new Set(KHO[t].map(q=>q.b))].filter(b=>!gh||gh.includes(b)).sort((a,b)=>a-b)),dem=bai.map(()=>0);
+  so.forEach((n,p0)=>{const p=p0+1;for(let k=0;k<n;k++){const m=muc[p].pop(),it=dem.indexOf(Math.min(...dem)),con=a=>a.filter(q=>!da.has(q.ma)&&(!gh||gh.includes(q.b)&&!q.ng));let o=con(p===2&&diemMoi?[1,2,0].flatMap(k=>oCau(t,v,2,k)).filter(q=>Math.abs(diemDS(q)-[0,8,10][m])<=LECH):oCau(t,v,p,m));if(!o.length&&p===2)o=con(oCau(t,v,2,0)).filter(q=>CHUNG[m].includes(q.k));
    const o1=o.filter(q=>q.b===bai[it]),ds=o1.length?o1:o;
-   if(!ds.length)throw new Error(`Chủ đề chương ${LM[c]} chưa đủ câu cho loại bài này (ô còn thiếu: ${['','trắc nghiệm','Đúng/Sai','trả lời ngắn'][p]}). Em chọn thêm hoặc đổi chủ đề nhé.`);
+   if(!ds.length)throw new Error(`Chủ đề chương ${tenCh(bo,c)} chưa đủ câu cho loại bài này (ô còn thiếu: ${['','trắc nghiệm','Đúng/Sai','trả lời ngắn'][p]}). Em chọn thêm hoặc đổi chủ đề nhé.`);
    const q=ds[Math.floor(r()*ds.length)];da.add(q.ma);dem[bai.indexOf(q.b)]++;chon.push(q)}})});
  return xepDe(L,chon,tr)}
 // Trong mỗi phần, câu dễ đứng trước
@@ -257,8 +267,8 @@ function xepDe(L,chon,tr){const tt=[1,2,3].flatMap(p=>tr(chon.filter(q=>q.p===p)
 
 // Đề cuối kì theo ma trận của trường: mỗi ô một câu; ô gồm nhiều bài thì ưu tiên bài chưa có câu trong đề. Ma trận không có vận dụng cao nên bỏ câu Đúng/Sai có độ khó chung là vận dụng cao,
 // trừ ô 10 điểm (kiểu 2)
-function taoDeO(ma,{khoi,loai,v}){const L=LOAI[loai],r=ngauNhien(+ma),tr=tronBang(r),da=new Set(),dem={},chon=[];
- for(const [p,m,bai] of L.o){const nen=[1,2,3,4,5].flatMap(c=>(p===2?[1,2,0].flatMap(k=>oCau(tepCua(khoi,c),v,2,k)).filter(q=>Math.abs(diemDS(q)-m)<=LECH&&(m===10||q.m!==2&&q.k!==4)):oCau(tepCua(khoi,c),v,p,m))).filter(q=>bai.includes(q.b)&&!da.has(q.ma));
+function taoDeO(ma,{bo,loai,v}){const L=LOAI[loai],r=ngauNhien(+ma),tr=tronBang(r),da=new Set(),dem={},chon=[];
+ for(const [p,m,bai] of L.o){const nen=[1,2,3,4,5].flatMap(c=>(p===2?[1,2,0].flatMap(k=>oCau(tepCua(bo,c),v,2,k)).filter(q=>Math.abs(diemDS(q)-m)<=LECH&&(m===10||q.m!==2&&q.k!==4)):oCau(tepCua(bo,c),v,p,m))).filter(q=>bai.includes(q.b)&&!da.has(q.ma));
   if(!nen.length)throw new Error(`Ngân hàng chưa đủ câu cho đề cuối kì (ô còn thiếu: ${['','trắc nghiệm','Đúng/Sai','trả lời ngắn'][p]}, Bài ${bai.join(', ')}).`);
   const it=Math.min(...nen.map(q=>dem[q.b]||0)),co=tr([...new Set(nen.map(q=>q.b))].filter(b=>(dem[b]||0)===it))[0],ds=nen.filter(q=>q.b===co),q=ds[Math.floor(r()*ds.length)];da.add(q.ma);dem[co]=(dem[co]||0)+1;chon.push(q)}
  return xepDe(L,chon,tr)}
@@ -270,17 +280,17 @@ function taoDeCu(ma,L){const NH=KHO.cu,r=ngauNhien(+ma),tr=tronBang(r);
  return{w:L.w,ids:tt,op:tt.map(i=>NH.b[i].p===1?tr([0,1,2,3]):null),q:tt.map(i=>({...NH.b[i],c:++dem[NH.b[i].p]}))}}
 
 const docDa=()=>{try{return JSON.parse(localStorage.getItem('ld-da'))||[]}catch(e){return[]}};
-const dauMa=(khoi,loai,cd)=>LOAI[loai].dau+String(PB[khoi]).padStart(2,'0')+String(cd.reduce((t,c)=>t+(1<<(c-1)),0)).padStart(2,'0');
+const dauMa=(bo,loai,cd)=>LOAI[loai].dau+String(PB[bo]).padStart(2,'0')+String(cd.reduce((t,c)=>t+(1<<(c-1)),0)).padStart(2,'0');
 // Thử 40 mã, lấy mã có ít câu em đã gặp nhất
-function maMoi(khoi,loai,cd){const da=docDa();let hay=null,it=99;for(let k=0;k<40&&it;k++){const m=dauMa(khoi,loai,cd)+String(Math.floor(Math.random()*1e5)).padStart(5,'0'),n=taoDe(m).ids.filter(i=>da.includes(i)).length;if(n<it){it=n;hay=m}}return hay}
-window.LOAI=LOAI;window.docMa=docMa;window.chuanMa=chuanMa;window.CHUONG=CHUONG;window.LM=LM;window.KHOI_MO=KHOI_MO;window.khoa=khoa;window.ON=ON;window.tepCua=tepCua;
+function maMoi(bo,loai,cd){const da=docDa();let hay=null,it=99;for(let k=0;k<40&&it;k++){const m=dauMa(bo,loai,cd)+String(Math.floor(Math.random()*1e5)).padStart(5,'0'),n=taoDe(m).ids.filter(i=>da.includes(i)).length;if(n<it){it=n;hay=m}}return hay}
+window.LOAI=LOAI;window.docMa=docMa;window.chuanMa=chuanMa;window.CHUONG=CHUONG;window.tenCh=tenCh;window.HK2=HK2;window.boCau=boCau;window.KHOI_MO=KHOI_MO;window.khoa=khoa;window.ON=ON;window.tepCua=tepCua;
 window.DEMO={tai:taiCho,taiTep,
-batDau:async y=>{const loai=khoa(y.khoi,y.loai),ten=y.mhs?y.ten:chuanTen(y.ten),lop=y.lop==='Tự do'?y.lop:chuanLop(y.lop),ma=chuanMa(y.de);if(!ten||!lop)throw new Error('Em cho biết đủ họ tên và lớp nhé.');if(ma&&!docMa(ma))throw new Error('Mã đề chưa đúng. Em xem lại mã giáo viên cho nhé.');
+batDau:async y=>{const bo=boCau(y.khoi,y.hk),loai=khoa(bo,y.loai),ten=y.mhs?y.ten:chuanTen(y.ten),lop=y.lop==='Tự do'?y.lop:chuanLop(y.lop),ma=chuanMa(y.de);if(!ten||!lop)throw new Error('Em cho biết đủ họ tên và lớp nhé.');if(ma&&!docMa(ma))throw new Error('Mã đề chưa đúng. Em xem lại mã giáo viên cho nhé.');
  if(!ma&&!LOAI[loai])throw new Error('Em chọn loại bài nhé.');if(!ma&&LOAI[loai].cd&&!y.cd.length)throw new Error('Em chọn ít nhất một chủ đề nhé.');if(!ma&&LOAI[loai].td&&y.cd.length>LOAI[loai].td)throw new Error(`Đề này chọn tối đa ${LOAI[loai].td} chủ đề.`);
  const khoi=ma?docMa(ma).khoi:y.khoi,l=/^1[0-2]/.exec(lop);if(KHOI_MO.length>1&&l&&+l[0]!==khoi)throw new Error(`Lớp ${lop} không thuộc khối ${khoi}. Em xem lại khối và lớp nhé.`);
- await taiCho(ma||dauMa(khoi,loai,y.cd)+'00000');
- const m=ma||maMoi(khoi,loai,y.cd),x=docMa(m),L=LOAI[x.loai],d=taoDe(m);try{localStorage.setItem('ld-da',JSON.stringify([...new Set([...docDa(),...d.ids])].slice(-300)))}catch(e){}
- return{luot:m,id:m,tenDe:L.ngan+', mã '+tenMa(m),cd:x.cd?'chương '+x.cd.map(c=>LM[c]).join(', '):'',ten,lop,phut:L.phut,op:d.op,q:d.q.map(q=>({p:q.p,c:q.c,d:q.d,o:q.o})),h:x.v?await hinhDe(d.q):KHO.cu.h}},
+ await taiCho(ma||dauMa(bo,loai,y.cd)+'00000');
+ const m=ma||maMoi(bo,loai,y.cd),x=docMa(m),L=LOAI[x.loai],d=taoDe(m);try{localStorage.setItem('ld-da',JSON.stringify([...new Set([...docDa(),...d.ids])].slice(-300)))}catch(e){}
+ return{luot:m,id:m,tenDe:L.ngan+', mã '+tenMa(m),cd:x.cd?'chương '+x.cd.map(c=>tenCh(x.bo,c)).join(', '):'',ten,lop,phut:L.phut,op:d.op,q:d.q.map(q=>({p:q.p,c:q.c,d:q.d,o:q.o})),h:x.v?await hinhDe(d.q):KHO.cu.h}},
 nopBai:async y=>{await taiCho(y.de);const d=taoDe(y.de);return{kq:chamBai(d,y.tl),giai:d.q.map(q=>({a:q.a,g:q.g,gi:q.gi}))}}};
 </script>
 <script>
@@ -303,19 +313,27 @@ const BIEU={15:'<circle cx="20" cy="22" r="12"/><path class="v" d="M20 22v-7M20 
 for(const k in BIEU)BIEU[k]=`<span class="hinh" aria-hidden="true"><svg viewBox="0 0 40 40">${BIEU[k]}</svg></span>`;
 $('loai').insertAdjacentHTML('beforeend',['15','45','90'].map(k=>`<label><input type="radio" name="loai" value="${k}"><span><b>${window.LOAI[k].ten}</b><small id="mt${k}"></small></span>${BIEU[k]}</label>`).join('')+'<label><input type="radio" name="loai" value="on"><span><b>Đề ôn tập tự chọn</b><small>Em chọn thời gian và chủ đề</small></span>'+BIEU.on+'</label>');
 $('tgs').innerHTML=window.ON.map(a=>`<label><input type="radio" name="tg" value="${a.phut}"><span>${a.phut} phút</span></label>`).join('');
-$('cds').innerHTML=[1,2,3,4,5].map(c=>`<label><input type="checkbox" id="cd${c}" value="${c}"><span><b>Chương ${window.LM[c]}</b><small id="tc${c}"></small></span></label>`).join('');
+$('cds').innerHTML=[1,2,3,4,5].map(c=>`<label><input type="checkbox" id="cd${c}" value="${c}"><span><b id="tb${c}"></b><small id="tc${c}"></small></span></label>`).join('');
 // Khối: chỉ hiện khi trang mở từ hai khối. Em đã nhập lớp 10… ở lần trước thì chọn sẵn khối 10
-let khoi=window.KHOI_MO.length>1?0:window.KHOI_MO[0];
+let khoi=window.KHOI_MO.length>1?0:window.KHOI_MO[0],hk=doc('ld-hk')===2?2:1;
+// Bộ câu đang dùng: theo khối và học kì
+const bo=()=>window.boCau(khoi,hk),khoaBo=k=>window.khoa(bo(),k);
 $('khoi').hidden=window.KHOI_MO.length<2;$('chonkhoi').innerHTML=window.KHOI_MO.map(k=>`<label><input type="radio" name="khoi" value="${k}"><span><b>Khối ${k}</b></span></label>`).join('');
-const KCD=()=>khoi===10?'ld-cd':'ld-cd'+khoi;
+const KCD=()=>bo()===10?'ld-cd':'ld-cd'+bo();
 // Loại bài đang chọn: '15', '45', '90', hoặc 'on' kèm thời gian
 const loaiChon=()=>{const v=$('fm').elements.loai.value;return v==='on'?'on'+$('fm').elements.tg.value:v};
 const soCauChuong=(l,n)=>{const a=l.chia[n-1].map(x=>x[0]+x[1]+x[2]),i=Math.min(...a),j=Math.max(...a);return i===j?i:i+' đến '+j};
 let cdNho=[];
-const cdDaChon=()=>{const l=window.LOAI[window.khoa(khoi,loaiChon())];return l.cd?cdNho.filter(c=>l.cd.includes(c)).sort():[]};
-function chonKhoi(k){khoi=k;$('f2').hidden=!k;if(!k)return;if(window.KHOI_MO.length>1)$('fm').elements.khoi.value=k;$('lop').placeholder=k+'A1';cdNho=(doc(KCD())||[]).filter(c=>window.CHUONG[k][c]);
-  for(const x of['15','45','90'])$('mt'+x).textContent=window.LOAI[window.khoa(k,x)].mt;for(let c=1;c<6;c++)$('tc'+c).textContent=window.CHUONG[k][c]}
-$('chonkhoi').onchange=e=>{chonKhoi(+e.target.value);hienLop();$('ma').value='';$('e1').textContent='';luu('ld-khoi',khoi);chonLoai(window.khoa(khoi,loaiChon()))};
+const cdDaChon=()=>{const l=window.LOAI[khoaBo(loaiChon())];return l.cd?cdNho.filter(c=>l.cd.includes(c)).sort():[]};
+// h: học kì; khối chưa có ngân hàng học kì II thì về học kì I
+function chonKhoi(k,h=hk){khoi=k;hk=h===2&&window.HK2.includes(k)?2:1;$('f2').hidden=!k;if(!k)return;if(window.KHOI_MO.length>1)$('fm').elements.khoi.value=k;$('lop').placeholder=k+'A1';
+  const co2=window.HK2.includes(k),b=bo();$('fm').elements.hk.value=hk;$('hk2').disabled=!co2;$('hk2').closest('label').classList.toggle('cho',!co2);$('hk2s').hidden=co2;
+  cdNho=(doc(KCD())||[]).filter(c=>window.CHUONG[b][c]);
+  for(const x of['15','45','90']){const l=window.LOAI[khoaBo(x)],o=$('mt'+x).closest('label');$('mt'+x).textContent=l?l.mt:'Sắp có';o.classList.toggle('cho',!l);o.querySelector('input').disabled=!l;if(l)o.querySelector('b').textContent=l.ten}
+  if(!window.LOAI[khoaBo(loaiChon())])$('fm').elements.loai.value='15';
+  for(let c=1;c<6;c++){$('tb'+c).textContent='Chương '+window.tenCh(b,c);$('tc'+c).textContent=window.CHUONG[b][c]||''}}
+$('hocki').onchange=e=>{hk=+e.target.value;chonKhoi(khoi);$('ma').value='';$('e1').textContent='';luu('ld-hk',hk);chonLoai(khoaBo(loaiChon()))};
+$('chonkhoi').onchange=e=>{chonKhoi(+e.target.value);hienLop();$('ma').value='';$('e1').textContent='';luu('ld-khoi',khoi);chonLoai(khoaBo(loaiChon()))};
 const baoCd=s=>{$('cdbao').textContent=s};
 // k: loại bài; x: thông tin đọc từ mã đề giáo viên cho (nếu có)
 function chonLoai(k,x){const l=window.LOAI[k],on=k.includes('on');$('fm').elements.loai.value=on?'on':k.slice(-2);$('tg').hidden=!on;if(on)$('fm').elements.tg.value=l.phut;for(const o of $('tgs').querySelectorAll('input'))o.disabled=!!x;$('cd').hidden=!l.cd;
@@ -324,17 +342,17 @@ function chonLoai(k,x){const l=window.LOAI[k],on=k.includes('on');$('fm').elemen
     $('l-cd').textContent=x?'Chủ đề đã gắn với mã đề giáo viên cho.':td<l.cd.length?`Chọn từ 1 đến ${td} chủ đề, đề chỉ gồm câu của các chủ đề đó.`:'Chọn một, nhiều hoặc tất cả chủ đề, đề chỉ gồm câu của các chủ đề đó.';$('cdtat').hidden=!!x||td<l.cd.length;$('cdtat').textContent=co.length===l.cd.length?'Bỏ chọn tất cả':'Chọn tất cả chủ đề';if(x)window.DEMO.tai(window.chuanMa($('ma').value)).catch(()=>{})}
   const n=l.chia?(x?x.cd:cdDaChon()).length:0;$('l-ct').textContent=`${on?`${l.so[0]+l.so[1]+l.so[2]} câu, ${l.phut} phút. `:''}${on&&n>1?`Mỗi chương em chọn có ${soCauChuong(l,n)} câu. `:''}${l.pv?`Kiến thức: ${l.pv}. `:''}${x&&!l.cd?`Đề theo mã giáo viên cho, ${l.phut} phút. `:''}Thang điểm 10: ${l.so[0]} câu trắc nghiệm, mỗi câu ${soVn(l.w[0])}; ${l.so[1]} câu Đúng/Sai, mỗi câu tối đa ${soVn(l.w[1])}; ${l.so[2]} câu trả lời ngắn, mỗi câu ${soVn(l.w[2])}.`}
 const xemMa=()=>window.docMa(window.chuanMa($('ma').value));
-$('loai').onchange=()=>{const k=loaiChon();$('ma').value='';$('e1').textContent='';chonLoai(window.khoa(khoi,k));luu('ld-loai',$('fm').elements.loai.value)};
-$('tgs').onchange=()=>{luu('ld-tg',+$('fm').elements.tg.value);chonLoai(window.khoa(khoi,loaiChon()))};
-$('cdtat').onclick=()=>{const c=window.LOAI[window.khoa(khoi,loaiChon())].cd;cdNho=cdDaChon().length===c.length?[]:[...c];for(const x of cdNho)window.DEMO.taiTep(window.tepCua(khoi,x)).catch(()=>{});$('e1').textContent='';luu(KCD(),cdNho);chonLoai(window.khoa(khoi,loaiChon()))};
-$('cds').onchange=e=>{const c=+e.target.value,l=window.LOAI[window.khoa(khoi,loaiChon())];if(e.target.checked&&l.td&&cdDaChon().length>=l.td){e.target.checked=false;baoCd(`Đề ${l.phut} phút chọn tối đa ${l.td} chủ đề. Muốn đổi, em bỏ một chủ đề đã chọn trước nhé.`);return}cdNho=cdNho.filter(x=>x!==c);if(e.target.checked){cdNho.push(c);window.DEMO.taiTep(window.tepCua(khoi,c)).catch(()=>{})}$('e1').textContent='';luu(KCD(),cdNho);chonLoai(window.khoa(khoi,loaiChon()))};
-$('ma').oninput=()=>{const x=xemMa();if(x){if(x.khoi!==khoi){chonKhoi(x.khoi);hienLop()}chonLoai(x.loai,x)}else chonLoai(window.khoa(khoi,loaiChon()))};
+$('loai').onchange=()=>{const k=loaiChon();$('ma').value='';$('e1').textContent='';chonLoai(khoaBo(k));luu('ld-loai',$('fm').elements.loai.value)};
+$('tgs').onchange=()=>{luu('ld-tg',+$('fm').elements.tg.value);chonLoai(khoaBo(loaiChon()))};
+$('cdtat').onclick=()=>{const c=window.LOAI[khoaBo(loaiChon())].cd;cdNho=cdDaChon().length===c.length?[]:[...c];for(const x of cdNho)window.DEMO.taiTep(window.tepCua(bo(),x)).catch(()=>{});$('e1').textContent='';luu(KCD(),cdNho);chonLoai(khoaBo(loaiChon()))};
+$('cds').onchange=e=>{const c=+e.target.value,l=window.LOAI[khoaBo(loaiChon())];if(e.target.checked&&l.td&&cdDaChon().length>=l.td){e.target.checked=false;baoCd(`Đề ${l.phut} phút chọn tối đa ${l.td} chủ đề. Muốn đổi, em bỏ một chủ đề đã chọn trước nhé.`);return}cdNho=cdNho.filter(x=>x!==c);if(e.target.checked){cdNho.push(c);window.DEMO.taiTep(window.tepCua(bo(),c)).catch(()=>{})}$('e1').textContent='';luu(KCD(),cdNho);chonLoai(khoaBo(loaiChon()))};
+$('ma').oninput=()=>{const x=xemMa();if(x){if(x.khoi!==khoi){chonKhoi(x.khoi);hienLop()}if(x.hk!==hk)chonKhoi(khoi,x.hk);chonLoai(x.loai,x)}else chonLoai(khoaBo(loaiChon()))};
 const l0=doc('ld-loai');$('fm').elements.loai.value=['15','45','90','on'].includes(l0)?l0:'90';{const t=doc('ld-tg');$('fm').elements.tg.value=window.ON.some(a=>a.phut===t)?t:45}
 if(!khoi){const k=doc('ld-khoi')||+(/^1[0-2]/.exec((doc('ld-ten')||{}).lop||'')||[0])[0];if(window.KHOI_MO.includes(k))khoi=k}
-chonKhoi(khoi);if(khoi)chonLoai(window.khoa(khoi,loaiChon()));
+chonKhoi(khoi);if(khoi)chonLoai(khoaBo(loaiChon()));
 function dau(){hien('s-dau');$('xemlai').hidden=!doc('ld-kq')}
 $('fm').onsubmit=async e=>{e.preventDefault();$('e1').textContent='';$('bd').disabled=true;$('bd').textContent='Đang mở đề…';
-  try{const r=await goi('batDau',{ten:tenNop(),mhs,lop:$('lop').value,de:$('ma').value,loai:loaiChon(),khoi,cd:cdDaChon()});
+  try{const r=await goi('batDau',{ten:tenNop(),mhs,lop:$('lop').value,de:$('ma').value,loai:loaiChon(),khoi,hk,cd:cdDaChon()});
     const tt=[1,2,3,4].flatMap(p=>{const a=r.q.map((q,i)=>i).filter(i=>r.q[i].p===p);return p<4&&!r.op?tron(a):a});
     S={...r,mhs,bd:Date.now(),tt,op:r.op||r.q.map(q=>q.p===1?tron([0,1,2,3]):null),tl:r.q.map(q=>q.p===2?[null,null,null,null]:null),i:0};
     $('hoten').value=r.ten;$('lop').value=r.lop;luuTen();luu('ld-bai',S);lam()}
