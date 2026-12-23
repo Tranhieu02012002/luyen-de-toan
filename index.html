@@ -416,7 +416,7 @@ async function moLop(l,ma){const x=LOP[l];if(x.ds)return DS[l]=x.ds;ma=ma.toUppe
   DS[l]=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(x.v)},a,b64(x.d))));luu('ld-malop',{...doc('ld-malop'),[l]:ma});return DS[l]}
 const coDS=()=>Object.keys(LOP).length>0,dsLop=()=>DS[$('chonlop').value];
 function hienLop(t){const co=coDS();$('dslop').hidden=!co;$('olop').hidden=co;if(!co)return;const ls=[...(khoi?lopKhoi():[]),TU_DO],o=$('chonlop');o.innerHTML='';
-  for(const[v,n]of[['','Chọn mã lớp'],...ls.map(l=>[l,l])]){const e=document.createElement('option');e.value=v;e.textContent=n;o.append(e)}
+  for(const[v,n]of[['','Chọn mã lớp'],...ls.map(l=>[l,LOP[l]?.t?l+' ('+LOP[l].t+')':l])]){const e=document.createElement('option');e.value=v;e.textContent=n;o.append(e)}
   o.value=t&&ls.includes(t.lop)?t.lop:ls.length===1?TU_DO:'';return doiLop(t)}
 async function doiLop(t){const l=$('chonlop').value,x=LOP[l];mhs='';$('e3').textContent='';$('khoalop').hidden=true;$('taytay').hidden=l!==TU_DO;$('lop').value=l;goiY();if(!x)return t||luuTen();
   if(!DS[l]){const m=x.ds?'':(doc('ld-malop')||{})[l];if(!x.ds&&!m){$('khoalop').hidden=false;$('malop').value='';return}try{await moLop(l,m)}catch(e){$('khoalop').hidden=false;return}if($('chonlop').value!==l)return}
