@@ -487,13 +487,13 @@ fetch('data/lop.json').then(r=>r.ok?r.json():{}).then(d=>{LOP=d;if(coDS()){$('ho
 $('hoten').oninput=goTen;
 /* ===== MÃ ĐỀ THẦY TỰ ĐẶT =====
    Thầy ghi mã trong "Bảng mã đề" (Google Sheet, ai có link cũng xem được, không chứa thông tin học sinh). Mỗi dòng: mã, khối, học kì, loại bài, chương, Mở, trạng thái, phiên bản kho, chương đã đọc (cột ẩn, công thức đổi 1, 2 hay i, ii thành I,II).
-   Trang đọc bảng qua gviz, đổi mã của thầy thành mã 10, 11 chữ số bên trong rồi ra đề như thường, nên hai em cùng mã luôn cùng đề.
+   Trang đọc trang ẩn TRANG (chỉ gồm công thức, thứ tự cột cố định) qua gviz, đổi mã của thầy thành mã 10, 11 chữ số bên trong rồi ra đề như thường, nên hai em cùng mã luôn cùng đề.
    Cột phiên bản kho (ẩn) giữ đề không đổi khi nạp thêm câu: tăng PB thì chỉ sửa cột này ở các dòng chưa dùng. */
 const BANG_MA='1WpZGRiUPTOE_H-WEclRt4U56UvkwJR3vEi1RxZoL47s',LA_MA=['','I','II','III','IV','V','VI','VII','VIII','IX'],DONG='Mã này chưa có hoặc thầy đã đóng. Em so lại từng chữ với mã thầy cho nhé.';
 const laTuDat=t=>/^[0-9A-Z]{3,12}$/.test(t)&&!/^\d{6,}$/.test(t);
 function docBang(){return new Promise((xong,hong)=>{const f='bangMa'+Date.now()+Math.floor(Math.random()*1e4),e=document.createElement('script'),don=()=>{clearTimeout(h);e.remove();window[f]=()=>{}},h=setTimeout(()=>{don();hong()},10000);
   window[f]=r=>{don();r&&r.status!=='error'&&r.table?xong(r.table.rows.map(d=>d.c.map(o=>o?o.v:null))):hong()};e.onerror=()=>{don();hong()};
-  e.src=`https://docs.google.com/spreadsheets/d/${BANG_MA}/gviz/tq?tqx=responseHandler:${f}&headers=0&range=A4:I&t=${Date.now()}`;document.head.append(e)})}
+  e.src=`https://docs.google.com/spreadsheets/d/${BANG_MA}/gviz/tq?tqx=responseHandler:${f}&headers=0&sheet=TRANG&range=A1:I&t=${Date.now()}`;document.head.append(e)})}
 // Một dòng của bảng thành mã bên trong; dòng thiếu hoặc sai thì trả null
 function maTrong(t,[,khoi,hk,ten,ch0,,,ban,ch=ch0]){const bo=window.boCau(+khoi,hk==='II'?2:1),l=String(ten||'').trim(),on=/^Ôn tập (\d\d) phút$/.exec(l),k=on?'on'+on[1]:{'15 phút':'15','Giữa kì':'45','Cuối kì':'90'}[l],L=k&&window.LOAI[window.khoa(bo,k)];if(!L||!window.KHOI_MO.includes(+khoi))return null;
   let cd=[];if(L.cd){const n=[...new Set(String(ch||'').toUpperCase().split(/[\s,;.]+/).filter(Boolean))].map(x=>LA_MA.indexOf(x)-(bo>200?5:0));if(n.some(c=>!L.cd.includes(c)))return null;cd=n.length?n:L.cd;if(cd.length>(L.td||9))return null}
