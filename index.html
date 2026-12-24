@@ -155,7 +155,7 @@ function ngauNhien(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^
    data/cu.json: 164 câu ban đầu, chỉ dùng cho các mã 6, 7 chữ số đã phát. Không sửa thứ tự. */
 // Bộ câu của một học kì: học kì I ghi theo khối (10, 11), học kì II cộng thêm 200 (210, 211, 212 là lớp 10, 11, 12 học kì II)
 const TU_TAI_LAI=true;
-const PB={10:10,11:7,210:8,211:5,212:1},LECH=1;
+const PB={10:10,11:7,210:8,211:5,212:2},LECH=1;
 // Phần trắc nghiệm gồm 2/3 nhận biết, 1/3 thông hiểu như ma trận cuối kì, không có vận dụng và vận dụng cao (người dùng chốt 24/12/2026):
 //   từ các phiên bản kho này, mức các câu trắc nghiệm lấy theo TN_MOI (khóa là số câu trắc nghiệm của đề) thay cho tn của loại bài.
 const TU_TN={10:7,11:4,210:5,211:2,212:1},muc12=(a,b)=>[...Array(a).fill(1),...Array(b).fill(2)],TN_MOI={6:muc12(4,2),8:muc12(5,3),10:muc12(7,3),12:muc12(8,4)};
@@ -178,10 +178,10 @@ const CHUONG={10:['','Mệnh đề và tập hợp','Bất phương trình và h
  dichCh=bo=>bo===212?3:bo>200?5:0,tenCh=(bo,c)=>LM[c+dichCh(bo)]; // chương thứ c của học kì II là chương 5 + c trong sách, riêng lớp 12 là 3 + c
 const tepCua=(bo,c)=>(bo>200?'hk2-'+(bo-200):bo===10?'':bo)+'c'+c; // tên tệp dữ liệu của một chương
 const KHO={},DANG_TAI={};
-function taiTep(t){if(!DANG_TAI[t])DANG_TAI[t]=fetch('data/'+t+'.json?b599ba0c').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(t==='cu')napCu(d);KHO[t]=d}).catch(()=>{delete DANG_TAI[t];throw new Error('Chưa tải được câu hỏi. Em kiểm tra mạng rồi thử lại nhé.')});return DANG_TAI[t]}
+function taiTep(t){if(!DANG_TAI[t])DANG_TAI[t]=fetch('data/'+t+'.json?516c4acc').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(t==='cu')napCu(d);KHO[t]=d}).catch(()=>{delete DANG_TAI[t];throw new Error('Chưa tải được câu hỏi. Em kiểm tra mạng rồi thử lại nhé.')});return DANG_TAI[t]}
 
 // Câu có hf: hình nằm trong gói data/h/<hf>.json, chỉ tải gói của các câu trong đề và chỉ giữ hình của câu đó
-const HINH={},taiHinh=g=>HINH[g]||(HINH[g]=fetch('data/h/'+g+'.json?b599ba0c').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{delete HINH[g];throw new Error('Chưa tải được hình vẽ. Em kiểm tra mạng rồi thử lại nhé.')}));
+const HINH={},taiHinh=g=>HINH[g]||(HINH[g]=fetch('data/h/'+g+'.json?516c4acc').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{delete HINH[g];throw new Error('Chưa tải được hình vẽ. Em kiểm tra mạng rồi thử lại nhé.')}));
 const hinhDe=async q=>Object.assign({},...q.map(q=>q.h),...await Promise.all(q.filter(q=>q.hf).map(q=>taiHinh(q.hf).then(g=>Object.fromEntries(Object.entries(g).filter(([k])=>k===q.ma||k.startsWith(q.ma+'-')))))));
 
 /* ===== CÁC LOẠI BÀI: sửa số phút, điểm và ma trận ở đây =====
