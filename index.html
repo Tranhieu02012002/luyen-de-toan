@@ -153,7 +153,10 @@ function ngauNhien(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^
    Ô Đúng/Sai nhận mọi câu có điểm lệch không quá LECH so với kiểu của ô. Riêng mã lớp 10 phiên bản 1 chỉ nhận câu đúng kiểu.
    data/cu.json: 164 câu ban đầu, chỉ dùng cho các mã 6, 7 chữ số đã phát. Không sửa thứ tự. */
 // Bộ câu của một học kì: học kì I ghi theo khối (10, 11), học kì II cộng thêm 200 (210 là lớp 10, 211 là lớp 11 học kì II)
-const PB={10:5,11:2,210:3,211:1},LECH=1;
+const PB={10:6,11:3,210:4,211:1},LECH=1;
+// Đề ôn tập 90 phút: từ phiên bản kho này, nếu có chương được chọn đủ từ 3 câu trắc nghiệm vận dụng cao (ít hơn thì em nào cũng gặp lại một câu) thì đề có đúng một câu như vậy (người dùng đồng ý 24/12/2026).
+//   Một ô VD thành VDC và một ô TH thành NB nên tổng đơn vị vẫn là 73. TN_CAO là mức 11 câu còn lại. Mở cho 211 khi học kì II khối 11 có câu loại này.
+const TU_CAO={10:6,11:3,210:4,211:99},TN_CAO=[1,1,1,1,1,2,2,2,2,2,3];
 // Từ các phiên bản kho này, điểm lệch của các câu Đúng/Sai trong một đề được bù cho nhau: câu sau được chọn sao cho tổng lệch cả đề không quá 1 (nếu còn câu như vậy)
 const BU={10:5,11:2,210:3,211:2},buLech=(ds,m,du)=>{const a=ds.filter(q=>Math.abs(du+diemDS(q)-m)<=1);return a.length?a:ds};
 const HK2=[10,11],boCau=(khoi,hk)=>hk===2?khoi+200:khoi; // HK2: các khối đã có ngân hàng học kì II
@@ -276,8 +279,10 @@ const CHUNG={1:[2,3],2:[4]},O={};
 function oCau(t,v,p,m){const k=[t,v,p,m].join();return O[k]||(O[k]=KHO[t].filter(q=>q.p===p&&q.m===m&&q.v<=v&&!(q.x<=v)))}
 function taoDeMoi(ma,{bo,loai,v,cd}){const L=LOAI[loai],diemMoi=bo!==10||v>1,r=ngauNhien(+ma),tr=tronBang(r),da=new Set(),chon=[],bu=v>=BU[bo];let du=0;
  const muc=[0,tr([...L.tn]),tr([...L.ds]),tr([...L.tln])],nhe=L.nhe&&cd.length>1&&cd.includes(4),vai=nhe?[...tr(cd.filter(c=>c!==4)),4]:tr([...cd]);
- (nhe?L.nhe[cd.length-2]:L.chia[cd.length-1]).forEach((so,j)=>{const c=vai[j],t=tepCua(bo,c),gh=L.gh&&L.gh[c],bai=tr([...new Set(KHO[t].map(q=>q.b))].filter(b=>!gh||gh.includes(b)).sort((a,b)=>a-b)),dem=bai.map(()=>0);
-  so.forEach((n,p0)=>{const p=p0+1;for(let k=0;k<n;k++){const m=muc[p].pop(),it=dem.indexOf(Math.min(...dem)),con=a=>a.filter(q=>!da.has(q.ma)&&(!gh||gh.includes(q.b)&&!q.ng));let o=con(p===2&&diemMoi?[1,2,0].flatMap(k=>oCau(t,v,2,k)).filter(q=>Math.abs(diemDS(q)-[0,8,10][m])<=LECH):oCau(t,v,p,m));if(!o.length&&p===2)o=con(oCau(t,v,2,0)).filter(q=>CHUNG[m].includes(q.k));
+ const chia=nhe?L.nhe[cd.length-2]:L.chia[cd.length-1];let cao=L.phut===90&&v>=TU_CAO[bo]?vai.filter((c,j)=>chia[j][0]&&oCau(tepCua(bo,c),v,1,4).length>2):[];
+ if(cao.length){muc[1]=tr([...TN_CAO]);cao=cao[Math.floor(r()*cao.length)]}else cao=0;
+ chia.forEach((so,j)=>{const c=vai[j],t=tepCua(bo,c),gh=L.gh&&L.gh[c],bai=tr([...new Set(KHO[t].map(q=>q.b))].filter(b=>!gh||gh.includes(b)).sort((a,b)=>a-b)),dem=bai.map(()=>0);
+  so.forEach((n,p0)=>{const p=p0+1;for(let k=0;k<n;k++){const m=p===1&&!k&&c===cao?4:muc[p].pop(),it=dem.indexOf(Math.min(...dem)),con=a=>a.filter(q=>!da.has(q.ma)&&(!gh||gh.includes(q.b)&&!q.ng));let o=con(p===2&&diemMoi?[1,2,0].flatMap(k=>oCau(t,v,2,k)).filter(q=>Math.abs(diemDS(q)-[0,8,10][m])<=LECH):oCau(t,v,p,m));if(!o.length&&p===2)o=con(oCau(t,v,2,0)).filter(q=>CHUNG[m].includes(q.k));
    const o1=o.filter(q=>q.b===bai[it]);let ds=o1.length?o1:o;const dich=[0,8,10][m];if(bu&&p===2)ds=buLech(ds,dich,du);
    if(!ds.length)throw new Error(`Chủ đề chương ${tenCh(bo,c)} chưa đủ câu cho loại bài này (ô còn thiếu: ${['','trắc nghiệm','Đúng/Sai','trả lời ngắn'][p]}). Em chọn thêm hoặc đổi chủ đề nhé.`);
    const q=ds[Math.floor(r()*ds.length)];if(p===2)du+=diemDS(q)-dich;da.add(q.ma);dem[bai.indexOf(q.b)]++;chon.push(q)}})});
