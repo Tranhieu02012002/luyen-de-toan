@@ -55,7 +55,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{out
 <fieldset class="de" id="tg" hidden><legend>Chọn thời gian</legend><div id="tgs"></div></fieldset>
 <fieldset class="de" id="cd" hidden><legend>Chọn chủ đề</legend><p class="mu" id="l-cd" style="margin:4px 0 0"></p><button type="button" class="b p" id="cdtat" style="margin-top:10px;min-height:44px">Chọn tất cả chủ đề</button><div id="cds"></div><p class="err" id="cdbao" role="status" style="margin:10px 0 0"></p></fieldset>
 <p class="mu" id="l-ct" aria-live="polite"></p>
-<label class="ma">Mã đề <span class="mu">(chỉ nhập khi giáo viên cho mã, loại bài và chủ đề sẽ tự chọn theo mã)</span><input id="ma" inputmode="numeric" maxlength="14" autocomplete="off"></label>
+<label class="ma">Mã đề <span class="mu">(chỉ nhập khi giáo viên cho mã, loại bài và chủ đề sẽ tự chọn theo mã)</span><input id="ma" maxlength="14" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"></label>
 <p class="err" id="e1" role="alert"></p>
 <div class="nut"><button class="b" id="bd">Bắt đầu làm bài</button><button type="button" class="b p" id="xemlai" hidden>Xem lại bài gần nhất</button></div></div></form></div>
 </section>
@@ -154,6 +154,7 @@ function ngauNhien(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^
    Ô Đúng/Sai nhận mọi câu có điểm lệch không quá LECH so với kiểu của ô. Riêng mã lớp 10 phiên bản 1 chỉ nhận câu đúng kiểu.
    data/cu.json: 164 câu ban đầu, chỉ dùng cho các mã 6, 7 chữ số đã phát. Không sửa thứ tự. */
 // Bộ câu của một học kì: học kì I ghi theo khối (10, 11), học kì II cộng thêm 200 (210 là lớp 10, 211 là lớp 11 học kì II)
+const TU_TAI_LAI=true;
 const PB={10:8,11:5,210:6,211:3},LECH=1;
 // Phần trắc nghiệm gồm 2/3 nhận biết, 1/3 thông hiểu như ma trận cuối kì, không có vận dụng và vận dụng cao (người dùng chốt 24/12/2026):
 //   từ các phiên bản kho này, mức các câu trắc nghiệm lấy theo TN_MOI (khóa là số câu trắc nghiệm của đề) thay cho tn của loại bài.
@@ -176,10 +177,10 @@ const CHUONG={10:['','Mệnh đề và tập hợp','Bất phương trình và h
  tenCh=(bo,c)=>LM[bo>200?c+5:c]; // chương thứ c của học kì II là chương 5 + c trong sách
 const tepCua=(bo,c)=>(bo>200?'hk2-'+(bo-200):bo===10?'':bo)+'c'+c; // tên tệp dữ liệu của một chương
 const KHO={},DANG_TAI={};
-function taiTep(t){if(!DANG_TAI[t])DANG_TAI[t]=fetch('data/'+t+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(t==='cu')napCu(d);KHO[t]=d}).catch(()=>{delete DANG_TAI[t];throw new Error('Chưa tải được câu hỏi. Em kiểm tra mạng rồi thử lại nhé.')});return DANG_TAI[t]}
+function taiTep(t){if(!DANG_TAI[t])DANG_TAI[t]=fetch('data/'+t+'.json?20f31166').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(t==='cu')napCu(d);KHO[t]=d}).catch(()=>{delete DANG_TAI[t];throw new Error('Chưa tải được câu hỏi. Em kiểm tra mạng rồi thử lại nhé.')});return DANG_TAI[t]}
 
 // Câu có hf: hình nằm trong gói data/h/<hf>.json, chỉ tải gói của các câu trong đề và chỉ giữ hình của câu đó
-const HINH={},taiHinh=g=>HINH[g]||(HINH[g]=fetch('data/h/'+g+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{delete HINH[g];throw new Error('Chưa tải được hình vẽ. Em kiểm tra mạng rồi thử lại nhé.')}));
+const HINH={},taiHinh=g=>HINH[g]||(HINH[g]=fetch('data/h/'+g+'.json?20f31166').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{delete HINH[g];throw new Error('Chưa tải được hình vẽ. Em kiểm tra mạng rồi thử lại nhé.')}));
 const hinhDe=async q=>Object.assign({},...q.map(q=>q.h),...await Promise.all(q.filter(q=>q.hf).map(q=>taiHinh(q.hf).then(g=>Object.fromEntries(Object.entries(g).filter(([k])=>k===q.ma||k.startsWith(q.ma+'-')))))));
 
 /* ===== CÁC LOẠI BÀI: sửa số phút, điểm và ma trận ở đây =====
@@ -266,12 +267,16 @@ function napCu(NH){
    2 số chủ đề (chương I = 1, II = 2, III = 4, IV = 8, V = 16, cộng lại; cuối kì là 00), 5 số ngẫu nhiên.
    Đề ôn tập có mã 11 chữ số: thay số đầu bằng 2 số, 1 (lớp 10) hoặc 2 (lớp 11) và chữ số đầu của thời gian (15, 30, 45, 60, 90 phút). Mã 6, 7 chữ số là mã phát trước 23/12/2026. */
 // Mã học kì II là số 0 rồi đến mã như học kì I (0101… là 15 phút, 0401… là giữa kì II, 01101… là ôn tập 15 phút).
-const chuanMa=s=>String(s||'').replace(/[\s.\-]/g,'');
+const TU_DAT={},gonMa=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f\s.\-]/g,'').replace(/đ/gi,'D').toUpperCase(),chuanMa=s=>{const t=gonMa(s);return TU_DAT[t]?TU_DAT[t].ma:t};window.TU_DAT=TU_DAT;window.gonMa=gonMa;window.PB=PB;
 function docMa(ma){ma=String(ma);if(/^\d{6}$/.test(ma))return{khoi:10,hk:1,bo:10,loai:'c90'};if(/^1\d{6}$/.test(ma))return{khoi:10,hk:1,bo:10,loai:'c15'};if(/^4\d{6}$/.test(ma))return{khoi:10,hk:1,bo:10,loai:'c45'};
  const x=/^(0?\d\d?)(\d\d)(\d\d)\d{5}$/.exec(ma);if(!x||!DAU[x[1]])return null;const {khoi,hk,bo,loai}=DAU[x[1]];if(!KHOI_MO.includes(khoi))return null;
  const L=LOAI[loai],v=+x[2],cd=(L.cd||[]).filter(c=>+x[3]>>(c-1)&1&&!(L.tu&&v<L.tu[c]));
  if(v<(loai==='90'||loai.startsWith('on')?2:1)||v>PB[bo]||cd.reduce((t,c)=>t+(1<<(c-1)),0)!==+x[3])return null;
  return L.o?{khoi,hk,bo,loai,v}:cd.length&&cd.length<=5?{khoi,hk,bo,loai,v,cd}:null}
+// Mã do bản trang mới hơn tạo ra: trang mở sẵn từ trước trên máy học sinh chưa biết phiên bản đó, cần tải lại (tự tải một lần, giữ mã qua ?de=)
+function maMoiHon(ma){const x=/^(0?\d\d?)(\d\d)(\d\d)\d{5}$/.exec(ma),d=x&&DAU[x[1]];return !!d&&KHOI_MO.includes(d.khoi)&&+x[2]>PB[d.bo]&&+x[2]<=PB[d.bo]+30}
+function taiBanMoi(ma){if(TU_TAI_LAI&&!new URLSearchParams(location.search).get('ban')){location.replace(location.pathname+'?de='+ma+'&ban='+Date.now());return new Error('Đang tải bản mới của trang, em chờ một chút nhé.')}
+ return new Error('Trang trên máy em là bản cũ nên chưa mở được mã này. Em đóng hẳn trang, mở lại rồi nhập mã nhé.')}
 const tenMa=m=>m.length>7?m.slice(0,-5)+' '+m.slice(-5):m;
 const taiCho=ma=>{const x=docMa(ma);return x?Promise.all((x.v?(x.cd||cacCh(x.bo)).map(c=>tepCua(x.bo,c)):['cu']).map(taiTep)):Promise.resolve()};
 
@@ -316,14 +321,14 @@ const docDa=()=>{try{return JSON.parse(localStorage.getItem('ld-da'))||[]}catch(
 const dauMa=(bo,loai,cd)=>LOAI[loai].dau+String(PB[bo]).padStart(2,'0')+String(cd.reduce((t,c)=>t+(1<<(c-1)),0)).padStart(2,'0');
 // Thử 40 mã, lấy mã có ít câu em đã gặp nhất
 function maMoi(bo,loai,cd){const da=docDa();let hay=null,it=99;for(let k=0;k<40&&it;k++){const m=dauMa(bo,loai,cd)+String(Math.floor(Math.random()*1e5)).padStart(5,'0'),n=taoDe(m).ids.filter(i=>da.includes(i)).length;if(n<it){it=n;hay=m}}return hay}
-window.LOAI=LOAI;window.TN_MOI=TN_MOI;window.docMa=docMa;window.chuanMa=chuanMa;window.CHUONG=CHUONG;window.tenCh=tenCh;window.HK2=HK2;window.boCau=boCau;window.KHOI_MO=KHOI_MO;window.khoa=khoa;window.ON=ON;window.tepCua=tepCua;
+window.maMoiHon=maMoiHon;window.taiBanMoi=taiBanMoi;window.LOAI=LOAI;window.TN_MOI=TN_MOI;window.docMa=docMa;window.chuanMa=chuanMa;window.CHUONG=CHUONG;window.tenCh=tenCh;window.HK2=HK2;window.boCau=boCau;window.KHOI_MO=KHOI_MO;window.khoa=khoa;window.ON=ON;window.tepCua=tepCua;
 window.DEMO={tai:taiCho,taiTep,
-batDau:async y=>{const bo=boCau(y.khoi,y.hk),loai=khoa(bo,y.loai),ten=y.mhs?y.ten:chuanTen(y.ten),lop=y.lop==='Tự do'?y.lop:chuanLop(y.lop),ma=chuanMa(y.de);if(!ten||!lop)throw new Error('Em cho biết đủ họ tên và lớp nhé.');if(ma&&!docMa(ma))throw new Error('Mã đề chưa đúng. Em xem lại mã giáo viên cho nhé.');
+batDau:async y=>{await window.traMa(y.de);const bo=boCau(y.khoi,y.hk),loai=khoa(bo,y.loai),ten=y.mhs?y.ten:chuanTen(y.ten),lop=y.lop==='Tự do'?y.lop:chuanLop(y.lop),ma=chuanMa(y.de);if(!ten||!lop)throw new Error('Em cho biết đủ họ tên và lớp nhé.');if(ma&&!docMa(ma)){if(maMoiHon(ma))throw taiBanMoi(ma);throw new Error(!TU_TAI_LAI&&ma.length<13&&!/^\d{6,}$/.test(ma)?'Mã này chỉ dùng được ở trang mới: tranhieu02012002.github.io/luyen-de-toan':'Mã đề chưa đúng. Em so lại từng chữ số với mã thầy cho nhé.')}
  if(!ma&&!LOAI[loai])throw new Error('Em chọn loại bài nhé.');if(!ma&&LOAI[loai].cd&&!y.cd.length)throw new Error('Em chọn ít nhất một chủ đề nhé.');if(!ma&&LOAI[loai].td&&y.cd.length>LOAI[loai].td)throw new Error(`Đề này chọn tối đa ${LOAI[loai].td} chủ đề.`);
  const khoi=ma?docMa(ma).khoi:y.khoi,l=/^1[0-2]/.exec(lop);if(KHOI_MO.length>1&&l&&+l[0]!==khoi)throw new Error(`Lớp ${lop} không thuộc khối ${khoi}. Em xem lại khối và lớp nhé.`);
  await taiCho(ma||dauMa(bo,loai,y.cd)+'00000');
  const m=ma||maMoi(bo,loai,y.cd),x=docMa(m),L=LOAI[x.loai],d=taoDe(m);try{localStorage.setItem('ld-da',JSON.stringify([...new Set([...docDa(),...d.ids])].slice(-300)))}catch(e){}
- return{luot:m,id:m,tenDe:L.ngan+', mã '+tenMa(m),cd:x.cd?'chương '+x.cd.map(c=>tenCh(x.bo,c)).join(', '):'',ten,lop,phut:L.phut,op:d.op,q:d.q.map(q=>({p:q.p,c:q.c,d:q.d,o:q.o})),h:x.v?await hinhDe(d.q):KHO.cu.h}},
+ return{luot:m,id:m,tenDe:L.ngan+', mã '+(ma&&TU_DAT[gonMa(y.de)]?.ten||tenMa(m)),cd:x.cd?'chương '+x.cd.map(c=>tenCh(x.bo,c)).join(', '):'',ten,lop,phut:L.phut,op:d.op,q:d.q.map(q=>({p:q.p,c:q.c,d:q.d,o:q.o})),h:x.v?await hinhDe(d.q):KHO.cu.h}},
 nopBai:async y=>{await taiCho(y.de);const d=taoDe(y.de);return{kq:chamBai(d,y.tl),giai:d.q.map(q=>({a:q.a,g:q.g,gi:q.gi}))}}};
 </script>
 <script>
@@ -480,6 +485,31 @@ $('molop').onclick=async()=>{const l=$('chonlop').value;$('e3').textContent='';$
 $('malop').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('molop').click()}};
 fetch('data/lop.json').then(r=>r.ok?r.json():{}).then(d=>{LOP=d;if(coDS()){$('hoten').autocomplete='off';hienLop(doc('ld-ten'))}}).catch(()=>{});
 $('hoten').oninput=goTen;
+/* ===== MÃ ĐỀ THẦY TỰ ĐẶT =====
+   Thầy ghi mã trong "Bảng mã đề" (Google Sheet, ai có link cũng xem được, không chứa thông tin học sinh). Mỗi dòng: mã, khối, học kì, loại bài, chương, Mở, trạng thái, phiên bản kho.
+   Trang đọc bảng qua gviz, đổi mã của thầy thành mã 10, 11 chữ số bên trong rồi ra đề như thường, nên hai em cùng mã luôn cùng đề.
+   Cột phiên bản kho (ẩn) giữ đề không đổi khi nạp thêm câu: tăng PB thì chỉ sửa cột này ở các dòng chưa dùng. */
+const BANG_MA='1WpZGRiUPTOE_H-WEclRt4U56UvkwJR3vEi1RxZoL47s',LA_MA=['','I','II','III','IV','V','VI','VII','VIII','IX'],DONG='Mã này chưa có hoặc thầy đã đóng. Em so lại từng chữ với mã thầy cho nhé.';
+const laTuDat=t=>/^[0-9A-Z]{3,12}$/.test(t)&&!/^\d{6,}$/.test(t);
+function docBang(){return new Promise((xong,hong)=>{const f='bangMa'+Date.now()+Math.floor(Math.random()*1e4),e=document.createElement('script'),don=()=>{clearTimeout(h);e.remove();window[f]=()=>{}},h=setTimeout(()=>{don();hong()},10000);
+  window[f]=r=>{don();r&&r.status!=='error'&&r.table?xong(r.table.rows.map(d=>d.c.map(o=>o?o.v:null))):hong()};e.onerror=()=>{don();hong()};
+  e.src=`https://docs.google.com/spreadsheets/d/${BANG_MA}/gviz/tq?tqx=responseHandler:${f}&headers=0&range=A4:H&t=${Date.now()}`;document.head.append(e)})}
+// Một dòng của bảng thành mã bên trong; dòng thiếu hoặc sai thì trả null
+function maTrong(t,[,khoi,hk,ten,ch,,,ban]){const bo=window.boCau(+khoi,hk==='II'?2:1),l=String(ten||'').trim(),on=/^Ôn tập (\d\d) phút$/.exec(l),k=on?'on'+on[1]:{'15 phút':'15','Giữa kì':'45','Cuối kì':'90'}[l],L=k&&window.LOAI[window.khoa(bo,k)];if(!L||!window.KHOI_MO.includes(+khoi))return null;
+  let cd=[];if(L.cd){const n=[...new Set(String(ch||'').toUpperCase().split(/[^IVX]+/).filter(Boolean))].map(x=>LA_MA.indexOf(x)-(bo>200?5:0));if(n.some(c=>!L.cd.includes(c)))return null;cd=n.length?n:L.cd;if(cd.length>(L.td||9))return null}
+  const v=+(new RegExp('(?:^|,)'+bo+':(\\d+)').exec(ban||'')||[])[1]||window.PB[bo];let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>13;h=Math.imul(h,1540483477);h^=h>>>15;
+  return L.dau+String(v).padStart(2,'0')+String(cd.reduce((s,c)=>s+(1<<(c-1)),0)).padStart(2,'0')+String((h>>>0)%1e5).padStart(5,'0')}
+// Tra mã trong bảng. Mã 6 chữ số trở lên là mã tự động, không cần tra.
+async function traMa(s){const t=window.gonMa(s);if(!laTuDat(t))return;let b;try{b=await docBang()}catch(e){throw new Error('Chưa tra được mã đề, có thể do mạng yếu. Em bấm lại sau vài giây nhé.')}
+  delete window.TU_DAT[t];const d=b.find(r=>window.gonMa(r[0])===t);if(!d||d[5]!==true)throw new Error(DONG);const m=maTrong(t,d);if(!m)throw new Error('Mã này thầy chưa điền đủ loại bài hoặc chương. Em báo thầy nhé.');
+  window.TU_DAT[t]={ten:t,ma:m};if(!window.docMa(m)&&window.maMoiHon(m))throw window.taiBanMoi(t);return m}
+window.traMa=traMa;
+// Mở bằng link mà mã hỏng thì phần nhập mã còn ẩn, nên báo ngay dưới bước chọn khối
+const baoLink=t=>{if(khoi){$('e1').textContent=t;return}const p=document.createElement('p');p.className='err';p.setAttribute('role','alert');p.textContent=t;$('chonkhoi').after(p);$('chonkhoi').addEventListener('change',()=>p.remove(),{once:true})};
+{const cu=$('ma').oninput;let cho;$('ma').oninput=()=>{clearTimeout(cho);cu();const t=window.gonMa($('ma').value);if(laTuDat(t)&&!window.TU_DAT[t])cho=setTimeout(()=>traMa(t).then(()=>{if(window.gonMa($('ma').value)===t){$('e1').textContent='';cu()}}).catch(()=>{}),500)};
+ // Link kèm mã đề: ?de=<mã>
+ const q=window.gonMa(new URLSearchParams(location.search).get('de'));if(q)setTimeout(()=>{$('ma').value=q;if(window.docMa(q))cu();else if(laTuDat(q))traMa(q).then(cu).catch(e=>baoLink(e.message));else baoLink(window.maMoiHon(q)?window.taiBanMoi(q).message:'Mã đề trong link chưa đúng. Em xem lại link thầy gửi nhé.')})}
+
 /* ===== TỰ GỬI ĐIỂM =====
    Nộp bài xong là gửi thẳng vào Google Biểu mẫu (LINK_NHAN_DIEM), học sinh không phải bấm gì thêm.
    Google không cho trang đọc câu trả lời (no-cors), nên "đã gửi" nghĩa là máy đã gửi đi được. Mất mạng thì giữ trong ld-gui rồi tự gửi lại. */
