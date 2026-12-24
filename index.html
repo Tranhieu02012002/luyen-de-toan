@@ -483,7 +483,8 @@ const luuTen=()=>luu('ld-ten',{ten:$('hoten').value,lop:$('lop').value,...(coDS(
 $('chonlop').onchange=()=>doiLop();
 $('molop').onclick=async()=>{const l=$('chonlop').value;$('e3').textContent='';$('molop').disabled=true;try{await moLop(l,$('malop').value);await doiLop()}catch(e){$('e3').textContent='Mật khẩu lớp chưa đúng. Em hỏi lại thầy nhé.'}$('molop').disabled=false};
 $('malop').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('molop').click()}};
-fetch('data/lop.json').then(r=>r.ok?r.json():{}).then(d=>{LOP=d;if(coDS()){$('hoten').autocomplete='off';hienLop(doc('ld-ten'))}}).catch(()=>{});
+// Mạng chập chờn thì tải lại danh sách lớp, để không rơi về ô nhập lớp bằng tay
+(function taiLop(lan){fetch('data/lop.json').then(r=>{if(r.status>=500)throw 0;return r.ok?r.json():{}}).then(d=>{LOP=d;if(coDS()){$('hoten').autocomplete='off';hienLop(doc('ld-ten'))}}).catch(()=>{if(lan<8)setTimeout(taiLop,Math.min(1000*lan,5000),lan+1)})})(1);
 $('hoten').oninput=goTen;
 /* ===== MÃ ĐỀ THẦY TỰ ĐẶT =====
    Thầy ghi mã trong "Bảng mã đề" (Google Sheet, ai có link cũng xem được, không chứa thông tin học sinh). Mỗi dòng: mã, khối, học kì, loại bài, chương, Mở, trạng thái, phiên bản kho, chương đã đọc (cột ẩn, công thức đổi 1, 2 hay i, ii thành I,II).
