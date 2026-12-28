@@ -148,6 +148,7 @@ function ngauNhien(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^
      m: mức độ 1 nhận biết, 2 thông hiểu, 3 vận dụng, 4 vận dụng cao; riêng Đúng/Sai là kiểu 1 (NB, 2 TH, VD), kiểu 2 (NB, TH, VD, VDC), 0 là không theo kiểu nào, khi đó k là độ khó chung của cả câu, s là điểm độ khó
      hf: tên gói hình, tệp data/h/<hf>.json
      cao: 1 là câu Đúng/Sai không theo kiểu 1, 2 mà có ý vận dụng cao
+     nm: nhãn mức độ đã sửa (thay cho m, k, s, cao), chỉ dùng từ phiên bản kho nm.v; m, k, s, cao cũ giữ nguyên cho các mã đã phát. Muốn đổi mức của câu thì sửa nm, không sửa m.
      v: phiên bản kho lúc câu được thêm. Muốn bỏ một câu thì ghi thêm x: phiên bản bắt đầu bỏ, không xóa dòng.
    Mỗi đợt bổ sung: thêm dòng có v mới, tăng PB của khối đó lên 1. Mã đề đã phát vẫn ra đúng đề cũ vì chỉ rút trong các câu của phiên bản ghi trong mã.
    Điểm độ khó: nhận biết 1, thông hiểu 2, vận dụng 3, vận dụng cao 4; câu Đúng/Sai là tổng bốn ý (kiểu 1 là 8, kiểu 2 là 10).
@@ -155,7 +156,7 @@ function ngauNhien(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^
    data/cu.json: 164 câu ban đầu, chỉ dùng cho các mã 6, 7 chữ số đã phát. Không sửa thứ tự. */
 // Bộ câu của một học kì: học kì I ghi theo khối (10, 11), học kì II cộng thêm 200 (210, 211, 212 là lớp 10, 11, 12 học kì II)
 const TU_TAI_LAI=true;
-const PB={10:13,11:10,12:2,210:10,211:6,212:3},LECH=1;
+const PB={10:14,11:11,12:3,210:11,211:7,212:4},LECH=1;
 // Phần trắc nghiệm gồm 2/3 nhận biết, 1/3 thông hiểu như ma trận cuối kì, không có vận dụng và vận dụng cao (người dùng chốt 24/12/2026):
 //   từ các phiên bản kho này, mức các câu trắc nghiệm lấy theo TN_MOI (khóa là số câu trắc nghiệm của đề) thay cho tn của loại bài.
 const TU_TN={10:7,11:4,12:1,210:5,211:2,212:1},muc12=(a,b)=>[...Array(a).fill(1),...Array(b).fill(2)],TN_MOI={6:muc12(4,2),8:muc12(5,3),10:muc12(7,3),12:muc12(8,4)};
@@ -167,6 +168,8 @@ const TU_DS={10:8,11:5,12:1,210:6,211:3,212:1};
 const LUC_CAO={10:6,11:3,210:4},TN_CAO=[1,1,1,1,1,2,2,2,2,2,3];
 // Từ các phiên bản kho này, điểm lệch của các câu Đúng/Sai trong một đề được bù cho nhau: câu sau được chọn sao cho tổng lệch cả đề không quá 1 (nếu còn câu như vậy)
 const BU={10:5,11:2,12:1,210:3,211:2,212:1},buLech=(ds,m,du)=>{const a=ds.filter(q=>Math.abs(du+diemDS(q)-m)<=1);return a.length?a:ds};
+// Sau đợt sửa nhãn mức độ (28/12/2026) nhiều câu Đúng/Sai không còn ý vận dụng: từ các phiên bản kho này, câu Đúng/Sai đầu tiên được chọn của đề theo chủ đề phải có ý vận dụng (nếu còn câu như vậy)
+const TU_VD={10:14,11:11,12:3,210:11,211:7,212:4},coVD=q=>q.m>0||q.k>=3;
 const HK1=[10,11,12],HK2=[10,11,12],boCau=(khoi,hk)=>hk===2?khoi+200:khoi; // các khối đã có ngân hàng học kì I, học kì II
 // Khối học sinh chọn được trên trang. 
 const KHOI_MO=[10,11,12];
@@ -179,10 +182,10 @@ const CHUONG={10:['','Mệnh đề và tập hợp','Bất phương trình và h
  dichCh=bo=>bo===212?3:bo>200?5:0,tenCh=(bo,c)=>LM[c+dichCh(bo)]; // chương thứ c của học kì II là chương 5 + c trong sách, riêng lớp 12 là 3 + c
 const tepCua=(bo,c)=>(bo>200?'hk2-'+(bo-200):bo===10?'':bo)+'c'+c; // tên tệp dữ liệu của một chương
 const KHO={},DANG_TAI={};
-function taiTep(t){if(!DANG_TAI[t])DANG_TAI[t]=fetch('data/'+t+'.json?ce31d4ae').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(t==='cu')napCu(d);KHO[t]=d}).catch(()=>{delete DANG_TAI[t];throw new Error('Chưa tải được câu hỏi. Em kiểm tra mạng rồi thử lại nhé.')});return DANG_TAI[t]}
+function taiTep(t){if(!DANG_TAI[t])DANG_TAI[t]=fetch('data/'+t+'.json?a307d8a7').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(t==='cu')napCu(d);KHO[t]=d}).catch(()=>{delete DANG_TAI[t];throw new Error('Chưa tải được câu hỏi. Em kiểm tra mạng rồi thử lại nhé.')});return DANG_TAI[t]}
 
 // Câu có hf: hình nằm trong gói data/h/<hf>.json, chỉ tải gói của các câu trong đề và chỉ giữ hình của câu đó
-const HINH={},taiHinh=g=>HINH[g]||(HINH[g]=fetch('data/h/'+g+'.json?ce31d4ae').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{delete HINH[g];throw new Error('Chưa tải được hình vẽ. Em kiểm tra mạng rồi thử lại nhé.')}));
+const HINH={},taiHinh=g=>HINH[g]||(HINH[g]=fetch('data/h/'+g+'.json?a307d8a7').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{delete HINH[g];throw new Error('Chưa tải được hình vẽ. Em kiểm tra mạng rồi thử lại nhé.')}));
 const hinhDe=async q=>Object.assign({},...q.map(q=>q.h),...await Promise.all(q.filter(q=>q.hf).map(q=>taiHinh(q.hf).then(g=>Object.fromEntries(Object.entries(g).filter(([k])=>k===q.ma||k.startsWith(q.ma+'-')))))));
 
 /* ===== CÁC LOẠI BÀI: sửa số phút, điểm và ma trận ở đây =====
@@ -306,13 +309,15 @@ function taoDe(ma){const x=docMa(ma);return x.cd?taoDeMoi(ma,x):x.v?taoDeO(ma,x)
 // Ô Đúng/Sai hết câu đúng kiểu thì lấy câu theo độ khó chung: kiểu 1 ứng với thông hiểu, vận dụng; kiểu 2 ứng với vận dụng cao
 const diemDS=q=>[q.s,8,10][q.m];
 const CHUNG={1:[2,3],2:[4]},O={};
-function oCau(t,v,p,m){const k=[t,v,p,m].join();return O[k]||(O[k]=KHO[t].filter(q=>q.p===p&&q.m===m&&q.v<=v&&!(q.x<=v)))}
+const theoBan=(q,v)=>q.nm&&q.nm.v<=v?{...q,k:0,s:0,cao:0,...q.nm,v:q.v}:q;
+function oCau(t,v,p,m){const k=[t,v,p,m].join();return O[k]||(O[k]=KHO[t].map(q=>theoBan(q,v)).filter(q=>q.p===p&&q.m===m&&q.v<=v&&!(q.x<=v)))}
 function taoDeMoi(ma,{bo,loai,v,cd}){const L=LOAI[loai],diemMoi=bo!==10||v>1,r=ngauNhien(+ma),tr=tronBang(r),da=new Set(),chon=[],bu=v>=BU[bo];let du=0;
  const muc=[0,tr([...(v>=TU_TN[bo]&&TN_MOI[L.tn.length]||L.tn)]),tr(L.ds.map(k=>v>=TU_DS[bo]?1:k)),tr([...L.tln])],nhe=L.nhe&&cd.length>1&&cd.includes(4),vai=nhe?[...tr(cd.filter(c=>c!==4)),4]:tr([...cd]);
  const chia=nhe?L.nhe[cd.length-2]:L.chia[cd.length-1];let cao=L.phut===90&&v===LUC_CAO[bo]?vai.filter((c,j)=>chia[j][0]&&oCau(tepCua(bo,c),v,1,4).length>2):[];
  if(cao.length){muc[1]=tr([...TN_CAO]);cao=cao[Math.floor(r()*cao.length)]}else cao=0;
  chia.forEach((so,j)=>{const c=vai[j],t=tepCua(bo,c),gh=L.gh&&L.gh[c],bai=tr([...new Set(KHO[t].map(q=>q.b))].filter(b=>!gh||gh.includes(b)).sort((a,b)=>a-b)),dem=bai.map(()=>0);
   so.forEach((n,p0)=>{const p=p0+1;for(let k=0;k<n;k++){const m=p===1&&!k&&c===cao?4:muc[p].pop(),it=dem.indexOf(Math.min(...dem)),con=a=>a.filter(q=>!da.has(q.ma)&&!(q.p===2&&v>=TU_DS[bo]&&(q.m===2||q.cao))&&(!gh||gh.includes(q.b)&&!q.ng));let o=con(p===2&&diemMoi?[1,2,0].flatMap(k=>oCau(t,v,2,k)).filter(q=>Math.abs(diemDS(q)-[0,8,10][m])<=LECH):oCau(t,v,p,m));if(!o.length&&p===2)o=con(oCau(t,v,2,0)).filter(q=>CHUNG[m].includes(q.k));
+   if(p===2&&v>=TU_VD[bo]&&!chon.some(q=>q.p===2)){const a=o.filter(coVD);if(a.length)o=a}
    const o1=o.filter(q=>q.b===bai[it]);let ds=o1.length?o1:o;const dich=[0,8,10][m];if(bu&&p===2)ds=buLech(ds,dich,du);
    if(!ds.length)throw new Error(`Chủ đề chương ${tenCh(bo,c)} chưa đủ câu cho loại bài này (ô còn thiếu: ${['','trắc nghiệm','Đúng/Sai','trả lời ngắn'][p]}). Em chọn thêm hoặc đổi chủ đề nhé.`);
    const q=ds[Math.floor(r()*ds.length)];if(p===2)du+=diemDS(q)-dich;da.add(q.ma);dem[bai.indexOf(q.b)]++;chon.push(q)}})});
